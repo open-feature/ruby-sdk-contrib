@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flipt-provider/v0.1.3...openfeature-flipt-provider/v0.1.4) (2026-11-29)
+
+
+### 🧹 Chore
+
+* **main:** release openfeature-go-feature-flag-provider 0.2.1 ([#344](https://github.com/open-feature/ruby-sdk-contrib/issues/344)) ([3ad5638](https://github.com/open-feature/ruby-sdk-contrib/commit/3ad56384c0557eca67e54c786c768b26226796b2))
+
 ## [0.1.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flipt-provider/v0.1.2...openfeature-flipt-provider/v0.1.3) (2026-11-21)
 
 
