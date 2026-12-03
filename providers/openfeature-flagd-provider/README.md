@@ -39,6 +39,7 @@ Options can be defined in the constructor or as environment variables, with cons
 | tls               | FLAGD_TLS                 | boolean | false     |
 | unix_socket_path  | FLAGD_SOCKET_PATH         | string  | nil       |
 | root_cert_path    | FLAGD_SERVER_CERT_PATH    | string  | nil       |
+| deadline_ms       | FLAGD_DEADLINE_MS         | number  | 500       |
 
 ### Example using TCP
 
