@@ -12,6 +12,7 @@ RSpec.describe OpenFeature::Flagd::Provider do
     ENV["FLAGD_HOST"] = nil
     ENV["FLAGD_PORT"] = nil
     ENV["FLAGD_TLS"] = nil
+    ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = nil
   end
 
   subject(:flagd_client) { described_class.build_client }
@@ -140,6 +141,35 @@ RSpec.describe OpenFeature::Flagd::Provider do
       expect(readme).to include("config.set_provider(")
       expect(readme).not_to include("Provider.configure")
       expect(readme).not_to include("config.provider =")
+    end
+  end
+
+  context "keep_alive_time_ms" do
+    it "defaults to 0, which leaves keepalive pings disabled" do
+      expect(flagd_client.configuration.keep_alive_time_ms).to eq(0)
+      expect(Grpc::Evaluation::V2::Service::Stub).to receive(:new)
+        .with(anything, anything, channel_args: {})
+        .and_call_original
+      flagd_client.metadata
+    end
+
+    it "reads FLAGD_KEEP_ALIVE_TIME_MS" do
+      ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = "30000"
+      expect(flagd_client.configuration.keep_alive_time_ms).to eq(30_000)
+    end
+
+    it "prefers the explicit configuration over FLAGD_KEEP_ALIVE_TIME_MS" do
+      ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = "30000"
+      flagd_client.configure(keep_alive_time_ms: 5_000)
+      expect(flagd_client.configuration.keep_alive_time_ms).to eq(5_000)
+    end
+
+    it "passes a positive value to the channel as grpc.keepalive_time_ms" do
+      flagd_client.configure(keep_alive_time_ms: 5_000)
+      expect(Grpc::Evaluation::V2::Service::Stub).to receive(:new)
+        .with(anything, anything, channel_args: {"grpc.keepalive_time_ms" => 5_000})
+        .and_call_original
+      flagd_client.metadata
     end
   end
 
