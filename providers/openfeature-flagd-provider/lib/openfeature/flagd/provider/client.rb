@@ -126,7 +126,19 @@ module OpenFeature
             )
           end
 
-          Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), options).freeze
+          Grpc::Evaluation::V2::Service::Stub.new(
+            server_address(configuration),
+            options,
+            channel_args: channel_args(configuration)
+          ).freeze
+        end
+
+        # A keep_alive_time_ms of 0 (the default) leaves keepalive pings disabled
+        def channel_args(configuration)
+          keep_alive_time_ms = configuration.keep_alive_time_ms.to_i
+          return {} unless keep_alive_time_ms.positive?
+
+          {"grpc.keepalive_time_ms" => keep_alive_time_ms}
         end
 
         def server_address(configuration)
