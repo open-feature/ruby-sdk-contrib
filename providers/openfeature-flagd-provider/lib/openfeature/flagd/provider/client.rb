@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "date"
+require "time"
 require "grpc"
 require "google/protobuf/well_known_types"
 
@@ -104,9 +106,42 @@ module OpenFeature
         def prepare_evaluation_context(evaluation_context)
           return nil unless evaluation_context
 
-          fields = evaluation_context.fields
-          fields["targetingKey"] = fields.delete("targeting_key")
+          fields = evaluation_context.fields.each_with_object({}) do |(key, value), copy|
+            copy[key.to_s] = normalize_context_value(value)
+          end
+          targeting_key = fields.delete("targeting_key")
+          if targeting_key.nil? && evaluation_context.respond_to?(:targeting_key)
+            targeting_key = normalize_context_value(evaluation_context.targeting_key)
+          end
+          fields["targetingKey"] = targeting_key unless targeting_key.nil?
           Google::Protobuf::Struct.from_hash(fields)
+        end
+
+        def normalize_context_value(value)
+          case value
+          when NilClass, TrueClass, FalseClass, String, Integer, Float
+            value
+          when Numeric
+            value.to_f
+          when Symbol
+            value.to_s
+          when Time, Date
+            value.iso8601
+          when Hash
+            value.each_with_object({}) do |(key, nested_value), copy|
+              copy[key.to_s] = normalize_context_value(nested_value)
+            end
+          when Array
+            value.map { |item| normalize_context_value(item) }
+          else
+            if defined?(Set) && value.is_a?(Set)
+              value.map { |item| normalize_context_value(item) }
+            elsif value.respond_to?(:iso8601)
+              value.iso8601
+            else
+              value.to_s
+            end
+          end
         end
 
         def error_response(default_value, error_code, error_message)
