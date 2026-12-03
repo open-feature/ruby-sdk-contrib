@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-otel-hook/v0.1.4...openfeature-otel-hook/v0.1.5) (2026-12-03)
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#356](https://github.com/open-feature/ruby-sdk-contrib/issues/356)) ([e00eda3](https://github.com/open-feature/ruby-sdk-contrib/commit/e00eda3dbef7dc982ce2712aa9038654527fc749))
+
 ## [0.1.4](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-otel-hook/v0.1.3...openfeature-otel-hook/v0.1.4) (2026-11-28)
 
 
