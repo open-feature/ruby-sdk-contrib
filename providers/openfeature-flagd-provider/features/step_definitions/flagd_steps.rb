@@ -78,3 +78,13 @@ Then(/^the error-code should be "([^"]*)"$/) do |code|
     expect(@details[:error_code]).to eq(code)
   end
 end
+
+Then(/^the resolved metadata should contain$/) do |table|
+  table.hashes.each do |row|
+    expect(@details[:flag_metadata]).to include(row["key"] => cast(row["metadata_type"], row["value"]))
+  end
+end
+
+Then(/^the resolved metadata is empty$/) do
+  expect(@details[:flag_metadata]).to be_empty
+end
