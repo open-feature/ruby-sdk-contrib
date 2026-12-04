@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.2...openfeature-flagd-provider/v0.2.3) (2026-12-04)
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#356](https://github.com/open-feature/ruby-sdk-contrib/issues/356)) ([e00eda3](https://github.com/open-feature/ruby-sdk-contrib/commit/e00eda3dbef7dc982ce2712aa9038654527fc749))
+* **deps:** update dependency grpc to v1.86.0 ([#387](https://github.com/open-feature/ruby-sdk-contrib/issues/387)) ([7dae1d3](https://github.com/open-feature/ruby-sdk-contrib/commit/7dae1d3100d928db2a4374df8522f56c2fecf4ef))
+* **deps:** update dependency grpc-tools to v1.86.0 ([#388](https://github.com/open-feature/ruby-sdk-contrib/issues/388)) ([18ea895](https://github.com/open-feature/ruby-sdk-contrib/commit/18ea895a485c07a99ee439de883697f88799bb88))
+* **main:** release openfeature-go-feature-flag-provider 0.2.1 ([#344](https://github.com/open-feature/ruby-sdk-contrib/issues/344)) ([3ad5638](https://github.com/open-feature/ruby-sdk-contrib/commit/3ad56384c0557eca67e54c786c768b26226796b2))
+
 ## [0.2.2](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.1...openfeature-flagd-provider/v0.2.2) (2026-11-28)
 
 
