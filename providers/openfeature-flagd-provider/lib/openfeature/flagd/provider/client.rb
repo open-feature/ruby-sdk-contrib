@@ -84,7 +84,8 @@ module OpenFeature
             variant: response.variant.to_s.empty? ? nil : response.variant,
             error_code: nil,
             error_message: nil,
-            flag_metadata: response.metadata&.to_h
+            # flagd sends flag metadata as a protobuf Struct; an absent field means no metadata
+            flag_metadata: response.metadata&.to_h || {}
           )
         rescue GRPC::NotFound => e
           error_response(default_value, "FLAG_NOT_FOUND", e.message)
@@ -113,7 +114,7 @@ module OpenFeature
             variant: nil,
             error_code: error_code,
             error_message: error_message,
-            flag_metadata: nil
+            flag_metadata: {}
           )
         end
 
