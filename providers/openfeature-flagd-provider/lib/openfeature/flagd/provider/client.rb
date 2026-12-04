@@ -2,6 +2,7 @@
 
 require "grpc"
 require "google/protobuf/well_known_types"
+require "open_feature/sdk"
 
 require "flagd/evaluation/v2/evaluation_services_pb"
 require_relative "configuration"
@@ -33,6 +34,12 @@ module OpenFeature
       #   manner; <tt>client.fetch_object_value(flag_key: 'flag', default_value: { default_value: 'value'})</tt>
       class Client
         PROVIDER_NAME = "flagd Provider"
+
+        GRPC_ERROR_CODES = {
+          GRPC::Core::StatusCodes::NOT_FOUND => OpenFeature::SDK::Provider::ErrorCode::FLAG_NOT_FOUND,
+          GRPC::Core::StatusCodes::INVALID_ARGUMENT => OpenFeature::SDK::Provider::ErrorCode::TYPE_MISMATCH,
+          GRPC::Core::StatusCodes::DATA_LOSS => OpenFeature::SDK::Provider::ErrorCode::PARSE_ERROR
+        }.freeze
 
         attr_reader :metadata
 
@@ -89,16 +96,11 @@ module OpenFeature
             error_message: nil,
             flag_metadata: nil
           )
-        rescue GRPC::NotFound => e
-          error_response(default_value, "FLAG_NOT_FOUND", e.message)
-        rescue GRPC::InvalidArgument => e
-          error_response(default_value, "TYPE_MISMATCH", e.message)
-        rescue GRPC::Unavailable => e
-          error_response(default_value, "FLAG_NOT_FOUND", e.message)
-        rescue GRPC::DataLoss => e
-          error_response(default_value, "PARSE_ERROR", e.message)
+        rescue GRPC::BadStatus => e
+          error_code = GRPC_ERROR_CODES.fetch(e.code, OpenFeature::SDK::Provider::ErrorCode::GENERAL)
+          error_response(default_value, error_code, e.message)
         rescue => e
-          error_response(default_value, "GENERAL", e.message)
+          error_response(default_value, OpenFeature::SDK::Provider::ErrorCode::GENERAL, e.message)
         end
 
         def prepare_evaluation_context(evaluation_context)
@@ -112,7 +114,7 @@ module OpenFeature
         def error_response(default_value, error_code, error_message)
           OpenFeature::SDK::Provider::ResolutionDetails.new(
             value: default_value,
-            reason: "ERROR",
+            reason: OpenFeature::SDK::Provider::Reason::ERROR,
             variant: nil,
             error_code: error_code,
             error_message: error_message,
