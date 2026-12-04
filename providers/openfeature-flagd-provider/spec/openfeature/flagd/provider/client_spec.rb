@@ -94,6 +94,33 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
     end
   end
 
+  context "flag metadata" do
+    let(:response_class) { OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::ResolveBooleanResponse }
+
+    it "returns the metadata from the response as a Hash" do
+      metadata = Google::Protobuf::Struct.from_hash({"string" => "a", "float" => 1.2, "boolean" => true})
+      response = response_class.new(value: true, reason: "STATIC", variant: "on", metadata: metadata)
+
+      resolution_details = client.send(:process_request, false) { response }
+
+      expect(resolution_details[:flag_metadata]).to eq({"string" => "a", "float" => 1.2, "boolean" => true})
+    end
+
+    it "returns an empty Hash when the response has no metadata" do
+      response = response_class.new(value: true, reason: "STATIC", variant: "on")
+
+      resolution_details = client.send(:process_request, false) { response }
+
+      expect(resolution_details[:flag_metadata]).to eq({})
+    end
+
+    it "returns an empty Hash for errors" do
+      resolution_details = client.send(:process_request, false) { raise GRPC::NotFound, "flag not found" }
+
+      expect(resolution_details.to_h).to include(error_code: "FLAG_NOT_FOUND", flag_metadata: {})
+    end
+  end
+
   context "EvaluationContext transformation" do
     subject { client.send(:prepare_evaluation_context, evaluation_context) }
     let(:evaluation_context) { OpenFeature::SDK::EvaluationContext.new(**fields) }
