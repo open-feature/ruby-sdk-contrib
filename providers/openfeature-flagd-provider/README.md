@@ -32,13 +32,14 @@ Options can be defined in the constructor or as environment variables, with cons
 
 ### Available options
 
-| Option name       | Environment variable name | Type    | Default   |
-| -----------       | ------------------------- | ------- | --------- |
-| host              | FLAGD_HOST                | string  | localhost |
-| port              | FLAGD_PORT                | number  | 8013      |
-| tls               | FLAGD_TLS                 | boolean | false     |
-| unix_socket_path  | FLAGD_SOCKET_PATH         | string  | nil       |
-| root_cert_path    | FLAGD_SERVER_CERT_PATH    | string  | nil       |
+| Option name        | Environment variable name | Type    | Default      |
+| -----------        | ------------------------- | ------- | ------------ |
+| host               | FLAGD_HOST                | string  | localhost    |
+| port               | FLAGD_PORT                | number  | 8013         |
+| tls                | FLAGD_TLS                 | boolean | false        |
+| unix_socket_path   | FLAGD_SOCKET_PATH         | string  | nil          |
+| root_cert_path     | FLAGD_SERVER_CERT_PATH    | string  | nil          |
+| keep_alive_time_ms | FLAGD_KEEP_ALIVE_TIME_MS  | number  | 0 (disabled) |
 
 ### Example using TCP
 
