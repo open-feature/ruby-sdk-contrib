@@ -39,6 +39,10 @@ Options can be defined in the constructor or as environment variables, with cons
 | tls               | FLAGD_TLS                 | boolean | false     |
 | unix_socket_path  | FLAGD_SOCKET_PATH         | string  | nil       |
 | root_cert_path    | FLAGD_SERVER_CERT_PATH    | string  | nil       |
+| target_uri        | FLAGD_TARGET_URI          | string  | nil       |
+| default_authority | FLAGD_DEFAULT_AUTHORITY   | string  | nil       |
+
+`target_uri` overrides `host`/`port` (and `unix_socket_path`) when set and accepts custom gRPC name-resolution targets such as `envoy://authority/endpoint`. `default_authority` sets the `grpc.default_authority` channel argument, which overrides the `:authority` header used by proxies.
 
 ### Example using TCP
 
