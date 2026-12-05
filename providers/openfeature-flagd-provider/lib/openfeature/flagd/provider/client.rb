@@ -128,11 +128,20 @@ module OpenFeature
             )
           end
 
-          Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), options).freeze
+          stub_options = {}
+          if configuration.default_authority
+            stub_options[:channel_args] = {
+              "grpc.default_authority" => configuration.default_authority
+            }
+          end
+
+          Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), options, **stub_options).freeze
         end
 
         def server_address(configuration)
-          if configuration.unix_socket_path
+          if configuration.target_uri
+            configuration.target_uri
+          elsif configuration.unix_socket_path
             "unix://#{configuration.unix_socket_path}"
           else
             "#{configuration.host}:#{configuration.port}"
