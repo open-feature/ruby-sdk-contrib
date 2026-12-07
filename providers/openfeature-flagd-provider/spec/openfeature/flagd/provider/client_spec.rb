@@ -115,4 +115,69 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
       end
     end
   end
+
+  context "Configuration options" do
+    context "target_uri" do
+      it "uses target_uri when provided" do
+        config = OpenFeature::Flagd::Provider::Configuration.new(
+          host: "localhost",
+          port: 8013,
+          target_uri: "envoy://xds"
+        )
+        client = described_class.new(configuration: config)
+        address = client.send(:server_address, config)
+        expect(address).to eq("envoy://xds")
+      end
+
+      it "uses host:port when target_uri is not provided" do
+        config = OpenFeature::Flagd::Provider::Configuration.new(
+          host: "localhost",
+          port: 8013
+        )
+        client = described_class.new(configuration: config)
+        address = client.send(:server_address, config)
+        expect(address).to eq("localhost:8013")
+      end
+    end
+
+    context "default_authority" do
+      it "is nil by default" do
+        config = OpenFeature::Flagd::Provider::Configuration.default_config
+        expect(config.default_authority).to be nil
+      end
+
+      it "can be set via configuration" do
+        config = OpenFeature::Flagd::Provider::Configuration.new(
+          host: "localhost",
+          port: 8013,
+          default_authority: "flagd.example.com"
+        )
+        expect(config.default_authority).to eq("flagd.example.com")
+      end
+    end
+
+    context "environment variables" do
+      before do
+        @original_target_uri = ENV["FLAGD_TARGET_URI"]
+        @original_default_authority = ENV["FLAGD_DEFAULT_AUTHORITY"]
+      end
+
+      after do
+        ENV["FLAGD_TARGET_URI"] = @original_target_uri
+        ENV["FLAGD_DEFAULT_AUTHORITY"] = @original_default_authority
+      end
+
+      it "reads FLAGD_TARGET_URI from environment" do
+        ENV["FLAGD_TARGET_URI"] = "envoy://xds"
+        config = OpenFeature::Flagd::Provider::Configuration.environment_variables_config
+        expect(config.target_uri).to eq("envoy://xds")
+      end
+
+      it "reads FLAGD_DEFAULT_AUTHORITY from environment" do
+        ENV["FLAGD_DEFAULT_AUTHORITY"] = "flagd.example.com"
+        config = OpenFeature::Flagd::Provider::Configuration.environment_variables_config
+        expect(config.default_authority).to eq("flagd.example.com")
+      end
+    end
+  end
 end

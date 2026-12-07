@@ -32,13 +32,15 @@ Options can be defined in the constructor or as environment variables, with cons
 
 ### Available options
 
-| Option name       | Environment variable name | Type    | Default   |
-| -----------       | ------------------------- | ------- | --------- |
-| host              | FLAGD_HOST                | string  | localhost |
-| port              | FLAGD_PORT                | number  | 8013      |
-| tls               | FLAGD_TLS                 | boolean | false     |
-| unix_socket_path  | FLAGD_SOCKET_PATH         | string  | nil       |
-| root_cert_path    | FLAGD_SERVER_CERT_PATH    | string  | nil       |
+| Option name       | Environment variable name        | Type    | Default   |
+| -----------       | -------------------------         | ------- | --------- |
+| host              | FLAGD_HOST                        | string  | localhost |
+| port              | FLAGD_PORT                        | number  | 8013      |
+| tls               | FLAGD_TLS                         | boolean | false     |
+| unix_socket_path  | FLAGD_SOCKET_PATH                 | string  | nil       |
+| root_cert_path    | FLAGD_SERVER_CERT_PATH            | string  | nil       |
+| target_uri        | FLAGD_TARGET_URI                  | string  | nil       |
+| default_authority | FLAGD_DEFAULT_AUTHORITY           | string  | nil       |
 
 ### Example using TCP
 
@@ -75,6 +77,32 @@ OpenFeature::SDK.configure do |config|
         provider_config.port = 8013
         provider_config.tls = true
         provider_config.root_cert_path = './ca.pem'
+    end
+end
+```
+
+### Example using custom name resolution
+
+The `target_uri` option allows you to use custom name resolution schemes (e.g., `envoy://` for service mesh integration), which overrides the host/port configuration:
+
+```ruby
+OpenFeature::SDK.configure do |config|
+    config.provider = OpenFeature::Flagd::Provider.configure do |provider_config|
+        provider_config.target_uri = "envoy://xds"
+    end
+end
+```
+
+### Example using default authority
+
+The `default_authority` option overrides the `:authority` header, which some proxies use for routing:
+
+```ruby
+OpenFeature::SDK.configure do |config|
+    config.provider = OpenFeature::Flagd::Provider.configure do |provider_config|
+        provider_config.host = "localhost"
+        provider_config.port = 8013
+        provider_config.default_authority = "flagd.example.com"
     end
 end
 ```
