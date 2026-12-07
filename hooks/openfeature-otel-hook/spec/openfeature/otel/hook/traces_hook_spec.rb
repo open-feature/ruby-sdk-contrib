@@ -74,7 +74,7 @@ RSpec.describe OpenFeature::OTel::Hook::TracesHook do
     end
 
     context "with an error evaluation" do
-      it "remaps error.message to feature_flag.error.message" do
+      it "includes error.message without remapping" do
         details = build_details(
           value: false, reason: "ERROR",
           error_code: "FLAG_NOT_FOUND", error_message: "Flag not found"
@@ -87,8 +87,8 @@ RSpec.describe OpenFeature::OTel::Hook::TracesHook do
 
         attrs = exporter.finished_spans.first.events.first.attributes
         expect(attrs["error.type"]).to eq("flag_not_found")
-        expect(attrs["feature_flag.error.message"]).to eq("Flag not found")
-        expect(attrs).not_to have_key("error.message")
+        expect(attrs["error.message"]).to eq("Flag not found")
+        expect(attrs).not_to have_key("feature_flag.error.message")
       end
     end
 
@@ -113,6 +113,53 @@ RSpec.describe OpenFeature::OTel::Hook::TracesHook do
             hook.finally(hook_context: bad_context, evaluation_details: nil, hints: {})
           }.not_to raise_error
         end
+      end
+    end
+  end
+
+  describe "#error" do
+    context "with record_exceptions enabled (default)" do
+      it "records exception on span" do
+        exception = StandardError.new("something broke")
+
+        tracer = OpenTelemetry.tracer_provider.tracer("test")
+        tracer.in_span("test-span") do
+          hook.error(hook_context: hook_context, exception: exception, hints: {})
+        end
+
+        spans = exporter.finished_spans
+        expect(spans.length).to eq(1)
+        events = spans.first.events
+        expect(events.length).to eq(1)
+        expect(events.first.name).to eq("exception")
+      end
+    end
+
+    context "with record_exceptions disabled" do
+      let(:hook) { described_class.new(record_exceptions: false) }
+
+      it "does not record exception on span" do
+        exception = StandardError.new("something broke")
+
+        tracer = OpenTelemetry.tracer_provider.tracer("test")
+        tracer.in_span("test-span") do
+          hook.error(hook_context: hook_context, exception: exception, hints: {})
+        end
+
+        spans = exporter.finished_spans
+        expect(spans.length).to eq(1)
+        events = spans.first.events
+        expect(events.length).to eq(0)
+      end
+    end
+
+    context "when no span is active" do
+      it "does not raise" do
+        exception = StandardError.new("something broke")
+
+        expect {
+          hook.error(hook_context: hook_context, exception: exception, hints: {})
+        }.not_to raise_error
       end
     end
   end

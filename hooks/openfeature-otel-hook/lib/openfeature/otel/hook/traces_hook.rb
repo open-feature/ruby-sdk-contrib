@@ -7,6 +7,10 @@ module OpenFeature
   module OTel
     module Hook
       class TracesHook
+        def initialize(record_exceptions: true)
+          @record_exceptions = record_exceptions
+        end
+
         def finally(hook_context:, evaluation_details:, hints:)
           span = ::OpenTelemetry::Trace.current_span
           return unless span.recording?
@@ -16,16 +20,18 @@ module OpenFeature
             evaluation_details: evaluation_details
           )
 
-          span.add_event(event.name, attributes: remap_attributes(event.attributes))
+          span.add_event(event.name, attributes: event.attributes)
         rescue # rubocop:disable Lint/SuppressedException
         end
 
-        private
+        def error(hook_context:, exception:, hints:)
+          return unless @record_exceptions
 
-        def remap_attributes(attributes)
-          attributes.transform_keys do |key|
-            (key == "error.message") ? "feature_flag.error.message" : key
-          end
+          span = ::OpenTelemetry::Trace.current_span
+          return unless span.recording?
+
+          span.record_exception(exception)
+        rescue # rubocop:disable Lint/SuppressedException
         end
       end
     end
