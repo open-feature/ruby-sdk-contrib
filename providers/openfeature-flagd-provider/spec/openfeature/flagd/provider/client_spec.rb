@@ -115,4 +115,42 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
       end
     end
   end
+
+  context "Selector configuration" do
+    before do
+      @original_selector = ENV["FLAGD_SOURCE_SELECTOR"]
+    end
+
+    after do
+      ENV["FLAGD_SOURCE_SELECTOR"] = @original_selector
+    end
+
+    context "environment variable" do
+      it "reads FLAGD_SOURCE_SELECTOR from environment" do
+        ENV["FLAGD_SOURCE_SELECTOR"] = "team-a"
+        config = OpenFeature::Flagd::Provider::Configuration.environment_variables_config
+        expect(config.selector).to eq("team-a")
+      end
+    end
+
+    context "selector metadata" do
+      it "is empty when selector is not configured" do
+        config = OpenFeature::Flagd::Provider::Configuration.default_config
+        client = described_class.new(configuration: config)
+        metadata = client.send(:selector_metadata)
+        expect(metadata).to eq({})
+      end
+
+      it "contains flagd-selector header when selector is configured" do
+        config = OpenFeature::Flagd::Provider::Configuration.new(
+          host: "localhost",
+          port: 8013,
+          selector: "team-a"
+        )
+        client = described_class.new(configuration: config)
+        metadata = client.send(:selector_metadata)
+        expect(metadata).to eq({"flagd-selector" => "team-a"})
+      end
+    end
+  end
 end

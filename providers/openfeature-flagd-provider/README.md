@@ -32,13 +32,14 @@ Options can be defined in the constructor or as environment variables, with cons
 
 ### Available options
 
-| Option name       | Environment variable name | Type    | Default   |
-| -----------       | ------------------------- | ------- | --------- |
-| host              | FLAGD_HOST                | string  | localhost |
-| port              | FLAGD_PORT                | number  | 8013      |
-| tls               | FLAGD_TLS                 | boolean | false     |
-| unix_socket_path  | FLAGD_SOCKET_PATH         | string  | nil       |
-| root_cert_path    | FLAGD_SERVER_CERT_PATH    | string  | nil       |
+| Option name       | Environment variable name        | Type    | Default   |
+| -----------       | -------------------------         | ------- | --------- |
+| host              | FLAGD_HOST                        | string  | localhost |
+| port              | FLAGD_PORT                        | number  | 8013      |
+| tls               | FLAGD_TLS                         | boolean | false     |
+| unix_socket_path  | FLAGD_SOCKET_PATH                 | string  | nil       |
+| root_cert_path    | FLAGD_SERVER_CERT_PATH            | string  | nil       |
+| selector          | FLAGD_SOURCE_SELECTOR             | string  | nil       |
 
 ### Example using TCP
 
@@ -75,6 +76,20 @@ OpenFeature::SDK.configure do |config|
         provider_config.port = 8013
         provider_config.tls = true
         provider_config.root_cert_path = './ca.pem'
+    end
+end
+```
+
+### Example using selector
+
+The `selector` option scopes evaluations to a specific flag set, allowing multiple applications to share one flagd instance without seeing each other's flags:
+
+```ruby
+OpenFeature::SDK.configure do |config|
+    config.provider = OpenFeature::Flagd::Provider.configure do |provider_config|
+        provider_config.host = "localhost"
+        provider_config.port = 8013
+        provider_config.selector = "team-a"
     end
 end
 ```
