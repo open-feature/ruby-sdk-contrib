@@ -95,6 +95,52 @@ RSpec.describe OpenFeature::Flagd::Provider do
         expect(env_configuration.tls).to eq(env_tls == "true")
       end
     end
+
+    context "when defining unix_socket_path and root_cert_path options" do
+      it "sets unix_socket_path and root_cert_path on configuration" do
+        flagd_client.configure do |config|
+          config.unix_socket_path = "tmp/flagd.sock"
+          config.root_cert_path = "./ca.pem"
+        end
+
+        expect(flagd_client.configuration.unix_socket_path).to eq("tmp/flagd.sock")
+        expect(flagd_client.configuration.root_cert_path).to eq("./ca.pem")
+      end
+    end
+  end
+
+  describe "README configuration examples" do
+    let(:readme) { File.read(File.expand_path("../../../README.md", __dir__)) }
+
+    it "exposes the provider and SDK configuration methods used in README" do
+      expect(described_class).to respond_to(:build_client)
+      expect(described_class).not_to respond_to(:configure)
+
+      provider = described_class.build_client
+      expect(provider).to respond_to(:configure)
+
+      provider.configure do |provider_config|
+        expect(provider_config).to respond_to(
+          :host=,
+          :port=,
+          :tls=,
+          :unix_socket_path=,
+          :root_cert_path=
+        )
+      end
+
+      OpenFeature::SDK.configure do |sdk_config|
+        expect(sdk_config).to respond_to(:set_provider)
+      end
+      expect(OpenFeature::SDK).to respond_to(:build_client)
+    end
+
+    it "uses existing Provider.build_client and config.set_provider APIs in README" do
+      expect(readme).to include("OpenFeature::Flagd::Provider.build_client")
+      expect(readme).to include("config.set_provider(")
+      expect(readme).not_to include("Provider.configure")
+      expect(readme).not_to include("config.provider =")
+    end
   end
 
   context "Configuration#root_cert" do
