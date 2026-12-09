@@ -43,7 +43,7 @@ module OpenFeature
 
         def fetch_boolean_value(flag_key:, default_value:, evaluation_context: nil)
           request = Grpc::Evaluation::V2::ResolveBooleanRequest.new(flag_key: flag_key, context: prepare_evaluation_context(evaluation_context))
-          process_request(default_value) { @grpc_client.resolve_boolean(request) }
+          process_request(default_value) { @grpc_client.resolve_boolean(request, metadata: selector_metadata) }
         end
 
         def fetch_number_value(flag_key:, default_value:, evaluation_context: nil)
@@ -52,22 +52,22 @@ module OpenFeature
 
         def fetch_integer_value(flag_key:, default_value:, evaluation_context: nil)
           request = Grpc::Evaluation::V2::ResolveIntRequest.new(flag_key: flag_key, context: prepare_evaluation_context(evaluation_context))
-          process_request(default_value) { @grpc_client.resolve_int(request) }
+          process_request(default_value) { @grpc_client.resolve_int(request, metadata: selector_metadata) }
         end
 
         def fetch_float_value(flag_key:, default_value:, evaluation_context: nil)
           request = Grpc::Evaluation::V2::ResolveFloatRequest.new(flag_key: flag_key, context: prepare_evaluation_context(evaluation_context))
-          process_request(default_value) { @grpc_client.resolve_float(request) }
+          process_request(default_value) { @grpc_client.resolve_float(request, metadata: selector_metadata) }
         end
 
         def fetch_string_value(flag_key:, default_value:, evaluation_context: nil)
           request = Grpc::Evaluation::V2::ResolveStringRequest.new(flag_key: flag_key, context: prepare_evaluation_context(evaluation_context))
-          process_request(default_value) { @grpc_client.resolve_string(request) }
+          process_request(default_value) { @grpc_client.resolve_string(request, metadata: selector_metadata) }
         end
 
         def fetch_object_value(flag_key:, default_value:, evaluation_context: nil)
           request = Grpc::Evaluation::V2::ResolveObjectRequest.new(flag_key: flag_key, context: prepare_evaluation_context(evaluation_context))
-          process_request(default_value) { @grpc_client.resolve_object(request) }
+          process_request(default_value) { @grpc_client.resolve_object(request, metadata: selector_metadata) }
         end
 
         private
@@ -134,6 +134,12 @@ module OpenFeature
           else
             "#{configuration.host}:#{configuration.port}"
           end
+        end
+
+        def selector_metadata
+          return {} unless @configuration.selector
+
+          { "flagd-selector" => @configuration.selector }
         end
       end
     end
