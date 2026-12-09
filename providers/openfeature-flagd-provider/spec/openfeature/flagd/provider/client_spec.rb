@@ -94,6 +94,42 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
     end
   end
 
+  context "response processing" do
+    let(:v2) { OpenFeature::Flagd::Provider::Grpc::Evaluation::V2 }
+
+    def process(response, default_value = "code-default")
+      client.send(:process_request, default_value) { response }.to_h
+    end
+
+    it "uses the code default when there's no value, whatever the reason" do
+      %w[DEFAULT DISABLED OFF_BY_POLICY STATIC].each do |reason|
+        expect(process(v2::ResolveStringResponse.new(reason: reason))).to include(
+          value: "code-default", variant: nil, reason: reason, error_code: nil
+        )
+      end
+    end
+
+    it "keeps the value when there's a variant with a DEFAULT or DISABLED reason" do
+      %w[DEFAULT DISABLED].each do |reason|
+        response = v2::ResolveStringResponse.new(value: "on-value", variant: "on", reason: reason)
+        expect(process(response)).to include(value: "on-value", variant: "on", reason: reason)
+      end
+    end
+
+    it "keeps zero values" do
+      response = v2::ResolveBooleanResponse.new(value: false, variant: "off", reason: "STATIC")
+      expect(process(response, true)).to include(value: false, variant: "off")
+    end
+
+    it "returns flag metadata" do
+      response = v2::ResolveStringResponse.new(
+        value: "on-value", variant: "on", reason: "BETA",
+        metadata: Google::Protobuf::Struct.from_hash({"details" => "beta list", "rank" => 1, "vip" => true})
+      )
+      expect(process(response)[:flag_metadata]).to eq({"details" => "beta list", "rank" => 1.0, "vip" => true})
+    end
+  end
+
   context "EvaluationContext transformation" do
     subject { client.send(:prepare_evaluation_context, evaluation_context) }
     let(:evaluation_context) { OpenFeature::SDK::EvaluationContext.new(**fields) }

@@ -74,20 +74,17 @@ module OpenFeature
 
         def process_request(default_value, &block)
           response = block.call
-          # empty variant + DEFAULT/DISABLED means no variant resolved; use the code default
-          variant = response.variant
-          reason = response.reason
-          fallback = variant.to_s.empty? && (reason == "DEFAULT" || reason == "DISABLED")
+          # no value means use the code default; reasons only affect telemetry
+          value = response.has_value? ? response.value : default_value
           # SDK >= 0.8 rejects non-Hash object values, so unwrap protobuf Structs
-          value = response.value
           value = value.to_h if value.is_a?(Google::Protobuf::Struct)
           OpenFeature::SDK::Provider::ResolutionDetails.new(
-            value: fallback ? default_value : value,
-            reason: reason,
-            variant: variant.to_s.empty? ? nil : variant,
+            value: value,
+            reason: response.reason,
+            variant: response.variant.to_s.empty? ? nil : response.variant,
             error_code: nil,
             error_message: nil,
-            flag_metadata: nil
+            flag_metadata: response.metadata&.to_h
           )
         rescue GRPC::NotFound => e
           error_response(default_value, "FLAG_NOT_FOUND", e.message)
