@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "date"
-require "time"
 require "grpc"
 require "google/protobuf/well_known_types"
 
@@ -125,22 +123,14 @@ module OpenFeature
             value.to_f
           when Symbol
             value.to_s
-          when Time, Date
-            value.iso8601
           when Hash
             value.each_with_object({}) do |(key, nested_value), copy|
               copy[key.to_s] = normalize_context_value(nested_value)
             end
-          when Array
+          when Array, Set
             value.map { |item| normalize_context_value(item) }
           else
-            if defined?(Set) && value.is_a?(Set)
-              value.map { |item| normalize_context_value(item) }
-            elsif value.respond_to?(:iso8601)
-              value.iso8601
-            else
-              value.to_s
-            end
+            value
           end
         end
 

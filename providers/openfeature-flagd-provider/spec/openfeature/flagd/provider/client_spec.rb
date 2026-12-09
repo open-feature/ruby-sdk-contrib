@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-require "date"
-require "time"
-require "uri"
 require "spec_helper"
 
 # https://openfeature.dev/docs/specification/sections/providers
@@ -157,44 +154,39 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
       end
     end
 
-    context "with Time and other common Ruby values" do
-      let(:timestamp) { Time.utc(2026, 5, 1, 12, 30, 45) }
-      let(:date) { Date.new(2026, 5, 1) }
-      let(:datetime) { DateTime.new(2026, 5, 1, 12, 30, 45, "+02:00") }
+    context "with other common Ruby values" do
       let(:fields) do
         {
           targeting_key: "user-123",
-          created_at: timestamp,
-          signup_date: date,
-          last_seen: datetime,
           plan: :enterprise,
           ratio: Rational(3, 2),
           roles: Set[:editor, :reviewer],
-          homepage: URI("https://openfeature.dev"),
           nested: {
             symbol_key: :symbol_val,
-            nested_time: timestamp,
-            events: [timestamp, :login, nil, true, 42, 3.5]
+            events: [:login, nil, true, 42, 3.5]
           }
         }
       end
 
-      it "converts Time, Date, DateTime, Symbol, Numeric, Set, URI, and nested structures" do
+      it "converts Symbol, Numeric, Set, and nested structures" do
         expect(prepared_context.to_h).to eq(
           "targetingKey" => "user-123",
-          "created_at" => "2026-05-01T12:30:45Z",
-          "signup_date" => "2026-05-01",
-          "last_seen" => "2026-05-01T12:30:45+02:00",
           "plan" => "enterprise",
           "ratio" => 1.5,
           "roles" => ["editor", "reviewer"],
-          "homepage" => "https://openfeature.dev",
           "nested" => {
             "symbol_key" => "symbol_val",
-            "nested_time" => "2026-05-01T12:30:45Z",
-            "events" => ["2026-05-01T12:30:45Z", "login", nil, true, 42.0, 3.5]
+            "events" => ["login", nil, true, 42.0, 3.5]
           }
         )
+      end
+    end
+
+    context "with unsupported values" do
+      let(:fields) { {targeting_key: "user-123", created_at: Time.utc(2026, 5, 1)} }
+
+      it "does not silently convert them" do
+        expect { prepared_context }.to raise_error(Google::Protobuf::UnexpectedStructType)
       end
     end
   end
