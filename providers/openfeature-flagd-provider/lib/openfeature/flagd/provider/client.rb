@@ -118,17 +118,22 @@ module OpenFeature
         end
 
         def grpc_client(configuration)
-          options = :this_channel_is_insecure
-          if configuration.tls
-            options = GRPC::Core::ChannelCredentials.new(
-              configuration.root_cert
-            )
-          end
+          channel_args = {}
+          channel_args["grpc.default_authority"] = configuration.default_authority if configuration.default_authority
 
-          Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), options).freeze
+          if configuration.tls
+            credentials = GRPC::Core::ChannelCredentials.new(configuration.root_cert)
+            options = { channel_args: channel_args } unless channel_args.empty?
+            Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), credentials, options).freeze
+          else
+            options = { channel_args: channel_args } unless channel_args.empty?
+            Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), :this_channel_is_insecure, options).freeze
+          end
         end
 
         def server_address(configuration)
+          return configuration.target_uri if configuration.target_uri
+
           if configuration.unix_socket_path
             "unix://#{configuration.unix_socket_path}"
           else
