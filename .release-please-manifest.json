@@ -5,5 +5,5 @@
   "providers/openfeature-go-feature-flag-provider": "0.2.2",
   "providers/openfeature-flagsmith-provider": "0.1.3",
   "providers/openfeature-ofrep-provider": "0.2.1",
-  "hooks/openfeature-otel-hook": "0.1.5"
+  "hooks/openfeature-otel-hook": "0.1.6"
 }
