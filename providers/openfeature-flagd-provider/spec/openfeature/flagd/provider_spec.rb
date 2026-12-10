@@ -147,7 +147,7 @@ RSpec.describe OpenFeature::Flagd::Provider do
   context "keep_alive_time_ms" do
     it "defaults to 0, which leaves keepalive pings disabled" do
       expect(flagd_client.configuration.keep_alive_time_ms).to eq(0)
-      expect(Grpc::Evaluation::V2::Service::Stub).to receive(:new)
+      expect(OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::Service::Stub).to receive(:new)
         .with(anything, anything, channel_args: {})
         .and_call_original
       flagd_client.metadata
@@ -166,7 +166,7 @@ RSpec.describe OpenFeature::Flagd::Provider do
 
     it "passes a positive value to the channel as grpc.keepalive_time_ms" do
       flagd_client.configure(keep_alive_time_ms: 5_000)
-      expect(Grpc::Evaluation::V2::Service::Stub).to receive(:new)
+      expect(OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::Service::Stub).to receive(:new)
         .with(anything, anything, channel_args: {"grpc.keepalive_time_ms" => 5_000})
         .and_call_original
       flagd_client.metadata
