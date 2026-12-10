@@ -149,14 +149,14 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
   end
 
   context "EvaluationContext transformation" do
-    subject { client.send(:prepare_evaluation_context, evaluation_context) }
+    subject(:prepared_context) { client.send(:prepare_evaluation_context, evaluation_context) }
     let(:evaluation_context) { OpenFeature::SDK::EvaluationContext.new(**fields) }
 
     context "No context" do
       let(:evaluation_context) { nil }
 
       it do
-        expect(subject).to be nil
+        expect(prepared_context).to be nil
       end
     end
 
@@ -165,7 +165,82 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
       let(:expected) { Google::Protobuf::Struct.from_hash({targetingKey: "example"}.transform_keys(&:to_s)) }
 
       it do
-        expect(subject).to eq(expected)
+        expect(prepared_context).to eq(expected)
+      end
+
+      it "does not mutate the caller's evaluation context across repeated calls" do
+        nested = {role: :admin}
+        tags = [:beta]
+        ctx = OpenFeature::SDK::EvaluationContext.new(targeting_key: "example", user: nested, tags: tags)
+        original_fields = ctx.fields.dup
+
+        first_result = client.send(:prepare_evaluation_context, ctx)
+        second_result = client.send(:prepare_evaluation_context, ctx)
+
+        expect(ctx.targeting_key).to eq("example")
+        expect(ctx.fields).to eq(original_fields)
+        expect(ctx.fields).not_to have_key("targetingKey")
+        expect(nested).to eq({role: :admin})
+        expect(tags).to eq([:beta])
+        expect(first_result).to eq(second_result)
+        expect(second_result.to_h).to eq(
+          "targetingKey" => "example",
+          "user" => {"role" => "admin"},
+          "tags" => ["beta"]
+        )
+      end
+
+      it "handles a frozen evaluation context and frozen fields without error" do
+        ctx = OpenFeature::SDK::EvaluationContext.new(targeting_key: "frozen-user", active: true)
+        ctx.fields.freeze
+        ctx.freeze
+
+        result = client.send(:prepare_evaluation_context, ctx)
+        expect(result.to_h).to eq("targetingKey" => "frozen-user", "active" => true)
+      end
+    end
+
+    context "without targeting_key" do
+      let(:fields) { {be_true: true} }
+
+      it "omits targetingKey rather than setting it to nil" do
+        expect(prepared_context.to_h).to eq("be_true" => true)
+      end
+    end
+
+    context "with other common Ruby values" do
+      let(:fields) do
+        {
+          targeting_key: "user-123",
+          plan: :enterprise,
+          ratio: Rational(3, 2),
+          roles: Set[:editor, :reviewer],
+          nested: {
+            symbol_key: :symbol_val,
+            events: [:login, nil, true, 42, 3.5]
+          }
+        }
+      end
+
+      it "converts Symbol, Numeric, Set, and nested structures" do
+        expect(prepared_context.to_h).to eq(
+          "targetingKey" => "user-123",
+          "plan" => "enterprise",
+          "ratio" => 1.5,
+          "roles" => ["editor", "reviewer"],
+          "nested" => {
+            "symbol_key" => "symbol_val",
+            "events" => ["login", nil, true, 42.0, 3.5]
+          }
+        )
+      end
+    end
+
+    context "with unsupported values" do
+      let(:fields) { {targeting_key: "user-123", created_at: Time.utc(2026, 5, 1)} }
+
+      it "does not silently convert them" do
+        expect { prepared_context }.to raise_error(Google::Protobuf::UnexpectedStructType)
       end
     end
   end
