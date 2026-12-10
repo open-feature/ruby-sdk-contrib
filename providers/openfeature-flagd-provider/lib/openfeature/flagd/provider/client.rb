@@ -81,20 +81,18 @@ module OpenFeature
 
         def process_request(default_value, &block)
           response = block.call
-          # empty variant + DEFAULT/DISABLED means no variant resolved; use the code default
-          variant = response.variant
-          reason = response.reason
-          fallback = variant.to_s.empty? && (reason == "DEFAULT" || reason == "DISABLED")
+          # no value means use the code default; reasons only affect telemetry
+          value = response.has_value? ? response.value : default_value
           # SDK >= 0.8 rejects non-Hash object values, so unwrap protobuf Structs
-          value = response.value
           value = value.to_h if value.is_a?(Google::Protobuf::Struct)
           OpenFeature::SDK::Provider::ResolutionDetails.new(
-            value: fallback ? default_value : value,
-            reason: reason,
-            variant: variant.to_s.empty? ? nil : variant,
+            value: value,
+            reason: response.reason,
+            variant: response.variant.to_s.empty? ? nil : response.variant,
             error_code: nil,
             error_message: nil,
-            flag_metadata: nil
+            # flagd sends flag metadata as a protobuf Struct; an absent field means no metadata
+            flag_metadata: response.metadata&.to_h || {}
           )
         rescue GRPC::BadStatus => e
           error_code = GRPC_ERROR_CODES.fetch(e.code, OpenFeature::SDK::Provider::ErrorCode::GENERAL)
@@ -106,9 +104,34 @@ module OpenFeature
         def prepare_evaluation_context(evaluation_context)
           return nil unless evaluation_context
 
-          fields = evaluation_context.fields
-          fields["targetingKey"] = fields.delete("targeting_key")
+          fields = evaluation_context.fields.each_with_object({}) do |(key, value), copy|
+            copy[key.to_s] = normalize_context_value(value)
+          end
+          targeting_key = fields.delete("targeting_key")
+          if targeting_key.nil? && evaluation_context.respond_to?(:targeting_key)
+            targeting_key = normalize_context_value(evaluation_context.targeting_key)
+          end
+          fields["targetingKey"] = targeting_key unless targeting_key.nil?
           Google::Protobuf::Struct.from_hash(fields)
+        end
+
+        def normalize_context_value(value)
+          case value
+          when NilClass, TrueClass, FalseClass, String, Integer, Float
+            value
+          when Numeric
+            value.to_f
+          when Symbol
+            value.to_s
+          when Hash
+            value.each_with_object({}) do |(key, nested_value), copy|
+              copy[key.to_s] = normalize_context_value(nested_value)
+            end
+          when Array, Set
+            value.map { |item| normalize_context_value(item) }
+          else
+            value
+          end
         end
 
         def error_response(default_value, error_code, error_message)
@@ -118,7 +141,7 @@ module OpenFeature
             variant: nil,
             error_code: error_code,
             error_message: error_message,
-            flag_metadata: nil
+            flag_metadata: {}
           )
         end
 
@@ -130,7 +153,19 @@ module OpenFeature
             )
           end
 
-          Grpc::Evaluation::V2::Service::Stub.new(server_address(configuration), options).freeze
+          Grpc::Evaluation::V2::Service::Stub.new(
+            server_address(configuration),
+            options,
+            channel_args: channel_args(configuration)
+          ).freeze
+        end
+
+        # A keep_alive_time_ms of 0 (the default) leaves keepalive pings disabled
+        def channel_args(configuration)
+          keep_alive_time_ms = configuration.keep_alive_time_ms.to_i
+          return {} unless keep_alive_time_ms.positive?
+
+          {"grpc.keepalive_time_ms" => keep_alive_time_ms}
         end
 
         def server_address(configuration)

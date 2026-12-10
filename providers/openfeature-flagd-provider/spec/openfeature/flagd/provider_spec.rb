@@ -12,6 +12,7 @@ RSpec.describe OpenFeature::Flagd::Provider do
     ENV["FLAGD_HOST"] = nil
     ENV["FLAGD_PORT"] = nil
     ENV["FLAGD_TLS"] = nil
+    ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = nil
   end
 
   subject(:flagd_client) { described_class.build_client }
@@ -94,6 +95,81 @@ RSpec.describe OpenFeature::Flagd::Provider do
         expect(env_configuration.port).to eq(env_port.to_i)
         expect(env_configuration.tls).to eq(env_tls == "true")
       end
+    end
+
+    context "when defining unix_socket_path and root_cert_path options" do
+      it "sets unix_socket_path and root_cert_path on configuration" do
+        flagd_client.configure do |config|
+          config.unix_socket_path = "tmp/flagd.sock"
+          config.root_cert_path = "./ca.pem"
+        end
+
+        expect(flagd_client.configuration.unix_socket_path).to eq("tmp/flagd.sock")
+        expect(flagd_client.configuration.root_cert_path).to eq("./ca.pem")
+      end
+    end
+  end
+
+  describe "README configuration examples" do
+    let(:readme) { File.read(File.expand_path("../../../README.md", __dir__)) }
+
+    it "exposes the provider and SDK configuration methods used in README" do
+      expect(described_class).to respond_to(:build_client)
+      expect(described_class).not_to respond_to(:configure)
+
+      provider = described_class.build_client
+      expect(provider).to respond_to(:configure)
+
+      provider.configure do |provider_config|
+        expect(provider_config).to respond_to(
+          :host=,
+          :port=,
+          :tls=,
+          :unix_socket_path=,
+          :root_cert_path=
+        )
+      end
+
+      OpenFeature::SDK.configure do |sdk_config|
+        expect(sdk_config).to respond_to(:set_provider)
+      end
+      expect(OpenFeature::SDK).to respond_to(:build_client)
+    end
+
+    it "uses existing Provider.build_client and config.set_provider APIs in README" do
+      expect(readme).to include("OpenFeature::Flagd::Provider.build_client")
+      expect(readme).to include("config.set_provider(")
+      expect(readme).not_to include("Provider.configure")
+      expect(readme).not_to include("config.provider =")
+    end
+  end
+
+  context "keep_alive_time_ms" do
+    it "defaults to 0, which leaves keepalive pings disabled" do
+      expect(flagd_client.configuration.keep_alive_time_ms).to eq(0)
+      expect(OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::Service::Stub).to receive(:new)
+        .with(anything, anything, channel_args: {})
+        .and_call_original
+      flagd_client.metadata
+    end
+
+    it "reads FLAGD_KEEP_ALIVE_TIME_MS" do
+      ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = "30000"
+      expect(flagd_client.configuration.keep_alive_time_ms).to eq(30_000)
+    end
+
+    it "prefers the explicit configuration over FLAGD_KEEP_ALIVE_TIME_MS" do
+      ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = "30000"
+      flagd_client.configure(keep_alive_time_ms: 5_000)
+      expect(flagd_client.configuration.keep_alive_time_ms).to eq(5_000)
+    end
+
+    it "passes a positive value to the channel as grpc.keepalive_time_ms" do
+      flagd_client.configure(keep_alive_time_ms: 5_000)
+      expect(OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::Service::Stub).to receive(:new)
+        .with(anything, anything, channel_args: {"grpc.keepalive_time_ms" => 5_000})
+        .and_call_original
+      flagd_client.metadata
     end
   end
 
