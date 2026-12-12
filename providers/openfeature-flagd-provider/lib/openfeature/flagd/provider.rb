@@ -5,6 +5,7 @@ require "grpc"
 require_relative "provider/configuration"
 require_relative "provider/client"
 require_relative "provider/version"
+require_relative "provider/evaluators"
 
 module OpenFeature
   module Flagd
