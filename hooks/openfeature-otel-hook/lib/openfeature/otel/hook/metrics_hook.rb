@@ -43,9 +43,10 @@ module OpenFeature
         end
 
         def error(hook_context:, exception:, hints:)
-          attrs = base_attributes(hook_context).merge(
-            "error.type" => exception.class.name.downcase
-          )
+          attrs = base_attributes(hook_context)
+          # error.type should be the error code in lowercase snake_case per Appendix D
+          error_code = exception.respond_to?(:error_code) ? exception.error_code : nil
+          attrs["error.type"] = error_code.to_s.downcase if error_code
           @error_counter.add(1, attributes: attrs)
         rescue # rubocop:disable Lint/SuppressedException
         end
@@ -70,9 +71,7 @@ module OpenFeature
             hook_context: hook_context,
             evaluation_details: evaluation_details
           )
-          event.attributes.transform_keys do |key|
-            (key == "error.message") ? "feature_flag.error.message" : key
-          end
+          event.attributes
         end
       end
     end
