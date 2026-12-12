@@ -148,6 +148,119 @@ RSpec.describe OpenFeature::Flagd::Provider::Client do
     end
   end
 
+  context "gRPC status code error mapping" do
+    let(:grpc_stub) { instance_double(OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::Service::Stub) }
+
+    before do
+      allow(OpenFeature::Flagd::Provider::Grpc::Evaluation::V2::Service::Stub)
+        .to receive(:new)
+        .and_return(grpc_stub)
+      allow(grpc_stub).to receive(:freeze).and_return(grpc_stub)
+    end
+
+    {
+      GRPC::NotFound => OpenFeature::SDK::Provider::ErrorCode::FLAG_NOT_FOUND,
+      GRPC::InvalidArgument => OpenFeature::SDK::Provider::ErrorCode::TYPE_MISMATCH,
+      GRPC::DataLoss => OpenFeature::SDK::Provider::ErrorCode::PARSE_ERROR,
+      GRPC::Unavailable => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::DeadlineExceeded => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::Internal => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::Unknown => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::PermissionDenied => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::Unauthenticated => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::Cancelled => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::AlreadyExists => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::ResourceExhausted => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::FailedPrecondition => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::Aborted => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::OutOfRange => OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+      GRPC::Unimplemented => OpenFeature::SDK::Provider::ErrorCode::GENERAL
+    }.each do |exception_class, expected_error_code|
+      it "maps #{exception_class} to #{expected_error_code}" do
+        grpc_error = exception_class.new("rpc failure")
+        allow(grpc_stub).to receive(:resolve_boolean).and_raise(grpc_error)
+
+        details = client.fetch_boolean_value(flag_key: "test-flag", default_value: true)
+
+        expect(details.to_h).to eq(
+          value: true,
+          reason: OpenFeature::SDK::Provider::Reason::ERROR,
+          variant: nil,
+          error_code: expected_error_code,
+          error_message: grpc_error.message,
+          flag_metadata: {}
+        )
+      end
+    end
+
+    it "maps generic GRPC::BadStatus instances using their numeric status code" do
+      not_found_status = GRPC::BadStatus.new(GRPC::Core::StatusCodes::NOT_FOUND, "missing flag")
+      allow(grpc_stub).to receive(:resolve_string).and_raise(not_found_status)
+
+      expect(client.fetch_string_value(flag_key: "str-flag", default_value: "fallback").to_h).to eq(
+        value: "fallback",
+        reason: OpenFeature::SDK::Provider::Reason::ERROR,
+        variant: nil,
+        error_code: OpenFeature::SDK::Provider::ErrorCode::FLAG_NOT_FOUND,
+        error_message: not_found_status.message,
+        flag_metadata: {}
+      )
+
+      aborted_status = GRPC::BadStatus.new(GRPC::Core::StatusCodes::ABORTED, "aborted")
+      allow(grpc_stub).to receive(:resolve_string).and_raise(aborted_status)
+
+      expect(client.fetch_string_value(flag_key: "str-flag", default_value: "fallback").to_h).to eq(
+        value: "fallback",
+        reason: OpenFeature::SDK::Provider::Reason::ERROR,
+        variant: nil,
+        error_code: OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+        error_message: aborted_status.message,
+        flag_metadata: {}
+      )
+    end
+
+    it "maps non-gRPC StandardError exceptions to GENERAL" do
+      allow(grpc_stub).to receive(:resolve_boolean).and_raise(StandardError.new("unexpected failure"))
+
+      expect(client.fetch_boolean_value(flag_key: "test-flag", default_value: false).to_h).to eq(
+        value: false,
+        reason: OpenFeature::SDK::Provider::Reason::ERROR,
+        variant: nil,
+        error_code: OpenFeature::SDK::Provider::ErrorCode::GENERAL,
+        error_message: "unexpected failure",
+        flag_metadata: {}
+      )
+    end
+
+    it "returns default values and mapped error codes across integer, float, string, and object evaluations" do
+      allow(grpc_stub).to receive(:resolve_int).and_raise(GRPC::Unavailable.new("unavailable"))
+      allow(grpc_stub).to receive(:resolve_float).and_raise(GRPC::InvalidArgument.new("wrong type"))
+      allow(grpc_stub).to receive(:resolve_string).and_raise(GRPC::DataLoss.new("corrupt config"))
+      allow(grpc_stub).to receive(:resolve_object).and_raise(GRPC::NotFound.new("missing"))
+
+      expect(client.fetch_integer_value(flag_key: "int-flag", default_value: 99).to_h).to include(
+        value: 99,
+        reason: "ERROR",
+        error_code: "GENERAL"
+      )
+      expect(client.fetch_float_value(flag_key: "float-flag", default_value: 3.14).to_h).to include(
+        value: 3.14,
+        reason: "ERROR",
+        error_code: "TYPE_MISMATCH"
+      )
+      expect(client.fetch_string_value(flag_key: "str-flag", default_value: "default").to_h).to include(
+        value: "default",
+        reason: "ERROR",
+        error_code: "PARSE_ERROR"
+      )
+      expect(client.fetch_object_value(flag_key: "obj-flag", default_value: {"k" => "v"}).to_h).to include(
+        value: {"k" => "v"},
+        reason: "ERROR",
+        error_code: "FLAG_NOT_FOUND"
+      )
+    end
+  end
+
   context "EvaluationContext transformation" do
     subject(:prepared_context) { client.send(:prepare_evaluation_context, evaluation_context) }
     let(:evaluation_context) { OpenFeature::SDK::EvaluationContext.new(**fields) }
