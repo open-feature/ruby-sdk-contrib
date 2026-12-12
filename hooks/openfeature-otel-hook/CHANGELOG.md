@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.7](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-otel-hook/v0.1.6...openfeature-otel-hook/v0.1.7) (2026-12-12)
+
+
+### 🧹 Chore
+
+* **deps:** update dependency opentelemetry-api to v1.12.0 ([#413](https://github.com/open-feature/ruby-sdk-contrib/issues/413)) ([3a6e84c](https://github.com/open-feature/ruby-sdk-contrib/commit/3a6e84cc4b9e6d087cd7e91e3b457a4da2bdf1d6))
+* **deps:** update dependency opentelemetry-sdk to v1.14.0 ([#414](https://github.com/open-feature/ruby-sdk-contrib/issues/414)) ([d83cf0f](https://github.com/open-feature/ruby-sdk-contrib/commit/d83cf0f1b6163c107d5b20bc37acc1e2923a34e2))
+* **deps:** update dependency standard to v1.57.0 ([#409](https://github.com/open-feature/ruby-sdk-contrib/issues/409)) ([a7a06e3](https://github.com/open-feature/ruby-sdk-contrib/commit/a7a06e32f31ed266c51d1c586c82742d565462e1))
+* **deps:** update dependency standard to v1.57.0 ([#416](https://github.com/open-feature/ruby-sdk-contrib/issues/416)) ([0d1345e](https://github.com/open-feature/ruby-sdk-contrib/commit/0d1345ec244b704f464a0e4449fb6693e84967f2))
+
 ## [0.1.6](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-otel-hook/v0.1.5...openfeature-otel-hook/v0.1.6) (2026-12-09)
 
 
