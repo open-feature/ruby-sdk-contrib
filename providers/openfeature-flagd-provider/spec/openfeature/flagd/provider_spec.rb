@@ -13,6 +13,7 @@ RSpec.describe OpenFeature::Flagd::Provider do
     ENV["FLAGD_PORT"] = nil
     ENV["FLAGD_TLS"] = nil
     ENV["FLAGD_KEEP_ALIVE_TIME_MS"] = nil
+    ENV["FLAGD_DEADLINE_MS"] = nil
   end
 
   subject(:flagd_client) { described_class.build_client }
@@ -25,24 +26,33 @@ RSpec.describe OpenFeature::Flagd::Provider do
   end
 
   context "#configure" do
-    context "when defining host, port and tls options of gRPC service it wishes to access with configure method" do
+    context "when using default configuration" do
+      it "defaults deadline_ms to 500" do
+        expect(flagd_client.configuration.deadline_ms).to eq(500)
+      end
+    end
+
+    context "when defining host, port, tls and deadline_ms options of gRPC service it wishes to access with configure method" do
       subject(:explicit_configuration) do
         flagd_client.configure do |config|
           config.host = explicit_host
           config.port = explicit_port
           config.tls = explicit_tls
+          config.deadline_ms = explicit_deadline_ms
         end
       end
 
       let(:explicit_host) { "explicit_host" }
       let(:explicit_port) { 8013 }
       let(:explicit_tls) { false }
+      let(:explicit_deadline_ms) { 1000 }
 
       it "expects configuration to be values set from configure method" do
         explicit_configuration
         expect(flagd_client.configuration.host).to eq(explicit_host)
         expect(flagd_client.configuration.port).to eq(explicit_port)
         expect(flagd_client.configuration.tls).to eq(explicit_tls)
+        expect(flagd_client.configuration.deadline_ms).to eq(explicit_deadline_ms)
       end
 
       context "when defining environment variables" do
@@ -50,6 +60,7 @@ RSpec.describe OpenFeature::Flagd::Provider do
           ENV["FLAGD_HOST"] = "172.16.1.2"
           ENV["FLAGD_PORT"] = "8014"
           ENV["FLAGD_TLS"] = "true"
+          ENV["FLAGD_DEADLINE_MS"] = "2000"
         end
 
         it "uses the explicit configuration" do
@@ -57,24 +68,27 @@ RSpec.describe OpenFeature::Flagd::Provider do
           expect(flagd_client.configuration.host).to eq(explicit_host)
           expect(flagd_client.configuration.port).to eq(explicit_port)
           expect(flagd_client.configuration.tls).to eq(explicit_tls)
+          expect(flagd_client.configuration.deadline_ms).to eq(explicit_deadline_ms)
         end
       end
     end
 
     context "when using kwargs-style configuration" do
       subject(:kwargs_configuration) do
-        flagd_client.configure(host: kwargs_host, port: kwargs_port, tls: kwargs_tls)
+        flagd_client.configure(host: kwargs_host, port: kwargs_port, tls: kwargs_tls, deadline_ms: kwargs_deadline_ms)
       end
 
       let(:kwargs_host) { "kwargs_host" }
       let(:kwargs_port) { 9090 }
       let(:kwargs_tls) { true }
+      let(:kwargs_deadline_ms) { 1500 }
 
       it "expects configuration to be values set from kwargs" do
         kwargs_configuration
         expect(flagd_client.configuration.host).to eq(kwargs_host)
         expect(flagd_client.configuration.port).to eq(kwargs_port)
         expect(flagd_client.configuration.tls).to eq(kwargs_tls)
+        expect(flagd_client.configuration.deadline_ms).to eq(kwargs_deadline_ms)
       end
     end
 
@@ -82,10 +96,12 @@ RSpec.describe OpenFeature::Flagd::Provider do
       let(:env_host) { "172.16.1.2" }
       let(:env_port) { "8014" }
       let(:env_tls) { "true" }
+      let(:env_deadline_ms) { "2500" }
       subject(:env_configuration) do
         ENV["FLAGD_HOST"] = env_host
         ENV["FLAGD_PORT"] = env_port
         ENV["FLAGD_TLS"] = env_tls
+        ENV["FLAGD_DEADLINE_MS"] = env_deadline_ms
         flagd_client.configuration
       end
 
@@ -94,6 +110,12 @@ RSpec.describe OpenFeature::Flagd::Provider do
         expect(env_configuration.host).to eq(env_host)
         expect(env_configuration.port).to eq(env_port.to_i)
         expect(env_configuration.tls).to eq(env_tls == "true")
+        expect(env_configuration.deadline_ms).to eq(env_deadline_ms.to_i)
+      end
+
+      it "raises ArgumentError when FLAGD_DEADLINE_MS is not a valid integer" do
+        ENV["FLAGD_DEADLINE_MS"] = "invalid"
+        expect { flagd_client.configuration }.to raise_error(ArgumentError)
       end
     end
 
