@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-ofrep-provider/v0.2.1...openfeature-ofrep-provider/v0.2.2) (2026-12-12)
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#356](https://github.com/open-feature/ruby-sdk-contrib/issues/356)) ([e00eda3](https://github.com/open-feature/ruby-sdk-contrib/commit/e00eda3dbef7dc982ce2712aa9038654527fc749))
+* **main:** release openfeature-go-feature-flag-provider 0.2.1 ([#344](https://github.com/open-feature/ruby-sdk-contrib/issues/344)) ([3ad5638](https://github.com/open-feature/ruby-sdk-contrib/commit/3ad56384c0557eca67e54c786c768b26226796b2))
+
 ## [0.2.1](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-ofrep-provider/v0.2.0...openfeature-ofrep-provider/v0.2.1) (2026-11-28)
 
 
