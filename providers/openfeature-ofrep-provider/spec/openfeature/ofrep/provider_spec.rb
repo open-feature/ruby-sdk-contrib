@@ -59,6 +59,36 @@ RSpec.describe OpenFeature::OFREP::Provider do
       expect(got).to eql(want)
     end
 
+    it "returns the value of a static flag without targeting key" do
+      test_name = RSpec.current_example.description
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/boolean_flag")
+        .to_return(status: 200, body:
+          {
+            key: "boolean_flag",
+            value: true,
+            reason: "STATIC",
+            variant: "on"
+          }.to_json)
+
+      OpenFeature::SDK.configure do |config|
+        config.set_provider(ofrep_provider, domain: test_name)
+      end
+      client = OpenFeature::SDK.build_client(domain: test_name)
+      got = client.fetch_boolean_details(
+        flag_key: "boolean_flag",
+        default_value: false
+      )
+      want = OpenFeature::SDK::EvaluationDetails.new(
+        flag_key: "boolean_flag",
+        resolution_details: OpenFeature::SDK::Provider::ResolutionDetails.new(
+          value: true,
+          reason: OpenFeature::SDK::Provider::Reason::STATIC,
+          variant: "on"
+        )
+      )
+      expect(got).to eql(want)
+    end
+
     it "returns the default value if flag is not the right type" do
       test_name = RSpec.current_example.description
       stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/boolean_flag")
@@ -149,18 +179,37 @@ RSpec.describe OpenFeature::OFREP::Provider do
       expect(got).to eql(want)
     end
 
-    it "returns default value if no evaluation context" do
+    it "sends request with empty context when no evaluation context provided" do
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/flag_key")
+        .with(body: hash_including(context: {}))
+        .to_return(status: 200, body:
+          {
+            key: "flag_key",
+            value: true,
+            reason: "STATIC",
+            variant: "on"
+          }.to_json)
+
       eval_result = ofrep_provider.fetch_boolean_value(flag_key: "flag_key", default_value: true, evaluation_context: nil)
       want = OpenFeature::SDK::Provider::ResolutionDetails.new(
         value: true,
-        error_code: OpenFeature::SDK::Provider::ErrorCode::INVALID_CONTEXT,
-        error_message: "invalid evaluation context provided",
-        reason: OpenFeature::SDK::Provider::Reason::ERROR
+        reason: OpenFeature::SDK::Provider::Reason::STATIC,
+        variant: "on"
       )
       expect(eval_result).to eql(want)
     end
 
-    it "returns default value if evaluation context has empty targeting key" do
+    it "sends request with empty targeting key when evaluation context has empty targeting key" do
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/flag_key")
+        .with(body: hash_including(context: hash_including(targetingKey: "")))
+        .to_return(status: 200, body:
+          {
+            key: "flag_key",
+            value: true,
+            reason: "STATIC",
+            variant: "on"
+          }.to_json)
+
       eval_result = ofrep_provider.fetch_boolean_value(
         flag_key: "flag_key",
         default_value: true,
@@ -168,9 +217,8 @@ RSpec.describe OpenFeature::OFREP::Provider do
       )
       want = OpenFeature::SDK::Provider::ResolutionDetails.new(
         value: true,
-        error_code: OpenFeature::SDK::Provider::ErrorCode::INVALID_CONTEXT,
-        error_message: "invalid evaluation context provided",
-        reason: OpenFeature::SDK::Provider::Reason::ERROR
+        reason: OpenFeature::SDK::Provider::Reason::STATIC,
+        variant: "on"
       )
       expect(eval_result).to eql(want)
     end
