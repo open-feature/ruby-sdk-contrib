@@ -17,7 +17,7 @@ GEM
     lint_roller (1.1.0)
     logger (1.7.0)
     openfeature-sdk (0.8.1)
-    opentelemetry-api (1.11.1)
+    opentelemetry-api (1.12.0)
       logger
     opentelemetry-common (0.25.2)
       opentelemetry-api (~> 1.0)
