@@ -232,3 +232,14 @@ jobs:
         run: bundle exec rubocop
       - name: Run tests
         run: bundle exec rspec
+
+  ci-gate:
+    name: CI Gate
+    if: always()
+    needs: [test_flagd_provider, test_flagd_provider_e2e, test_meta_provider, test_go_feature_flag_provider, test_flipt_provider, test_flagsmith_provider, test_optimizely_provider, test_ofrep_provider, test_otel_hook]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: open-feature/.github/actions/ci-gate@ce08d12fe76df42671d9fe1c4ef973c6f9ca71ec # main
+        with:
+          needs-json: ${{ toJSON(needs) }}
