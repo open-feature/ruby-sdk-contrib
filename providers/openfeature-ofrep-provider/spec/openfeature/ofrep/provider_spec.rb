@@ -235,6 +235,65 @@ RSpec.describe OpenFeature::OFREP::Provider do
       expect(got).to eql(want)
     end
 
+    it "returns the default value if the reason is DISABLED and the response has no value or variant" do
+      test_name = RSpec.current_example.description
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/boolean_flag")
+        .to_return(status: 200, body:
+          {
+            key: "boolean_flag",
+            reason: "DISABLED",
+            metadata: {}
+          }.to_json)
+
+      OpenFeature::SDK.configure do |config|
+        config.set_provider(ofrep_provider, domain: test_name)
+      end
+      client = OpenFeature::SDK.build_client(domain: test_name)
+      got = client.fetch_boolean_details(
+        flag_key: "boolean_flag",
+        default_value: false,
+        evaluation_context: OpenFeature::SDK::EvaluationContext.new(targeting_key: "user-123")
+      )
+      want = OpenFeature::SDK::EvaluationDetails.new(
+        flag_key: "boolean_flag",
+        resolution_details: OpenFeature::SDK::Provider::ResolutionDetails.new(
+          value: false,
+          reason: OpenFeature::SDK::Provider::Reason::DISABLED
+        )
+      )
+      expect(got).to eql(want)
+    end
+
+    it "returns the default value with the response's reason if the response has no value" do
+      test_name = RSpec.current_example.description
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/string_flag")
+        .to_return(status: 200, body:
+          {
+            key: "string_flag",
+            reason: "STATIC",
+            metadata: {"source" => "database"}
+          }.to_json)
+
+      OpenFeature::SDK.configure do |config|
+        config.set_provider(ofrep_provider, domain: test_name)
+      end
+      client = OpenFeature::SDK.build_client(domain: test_name)
+      got = client.fetch_string_details(
+        flag_key: "string_flag",
+        default_value: "code-default",
+        evaluation_context: OpenFeature::SDK::EvaluationContext.new(targeting_key: "user-123")
+      )
+      want = OpenFeature::SDK::EvaluationDetails.new(
+        flag_key: "string_flag",
+        resolution_details: OpenFeature::SDK::Provider::ResolutionDetails.new(
+          value: "code-default",
+          reason: OpenFeature::SDK::Provider::Reason::STATIC,
+          flag_metadata: {"source" => "database"}
+        )
+      )
+      expect(got).to eql(want)
+    end
+
     it "returns error for 404 flag not found" do
       stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/missing_flag")
         .to_return(status: 404)

@@ -109,12 +109,57 @@ RSpec.describe OpenFeature::OFREP::Client do
       }.to raise_error(OpenFeature::OFREP::InternalServerError)
     end
 
+    it "returns a response without value or variant if 200 and the flag defers to the code default" do
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/my_flag")
+        .to_return(status: 200, body:
+          {
+            key: "my_flag",
+            reason: "DISABLED",
+            metadata: {}
+          }.to_json)
+
+      got = client.evaluate(flag_key: "my_flag", evaluation_context: default_evaluation_context)
+      want = OpenFeature::OFREP::Response.new(
+        key: "my_flag",
+        value: nil,
+        reason: OpenFeature::SDK::Provider::Reason::DISABLED,
+        variant: nil,
+        error_code: nil,
+        error_details: nil,
+        metadata: {}
+      )
+      expect(got).to eql(want)
+    end
+
+    it "returns a response without variant if 200 and the response has a value" do
+      stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/my_flag")
+        .to_return(status: 200, body:
+          {
+            key: "my_flag",
+            value: true,
+            reason: "STATIC",
+            metadata: {}
+          }.to_json)
+
+      got = client.evaluate(flag_key: "my_flag", evaluation_context: default_evaluation_context)
+      want = OpenFeature::OFREP::Response.new(
+        key: "my_flag",
+        value: true,
+        reason: OpenFeature::SDK::Provider::Reason::STATIC,
+        variant: nil,
+        error_code: nil,
+        error_details: nil,
+        metadata: {}
+      )
+      expect(got).to eql(want)
+    end
+
     it "raises a parse error if 200 and missing required keys" do
       stub_request(:post, "http://localhost:8080/ofrep/v1/evaluate/flags/my_flag")
         .to_return(status: 200, body:
           {
             key: "my_flag",
-            reason: "TARGETING_MATCH",
+            value: true,
             variant: "variantA"
           }.to_json)
 
