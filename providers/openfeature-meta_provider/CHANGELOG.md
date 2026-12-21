@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.2](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-meta_provider/v0.1.1...openfeature-meta_provider/v0.1.2) (2026-12-19)
+## [0.1.2](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-meta_provider/v0.1.1...openfeature-meta_provider/v0.1.2) (2026-12-21)
 
 
 ### 🧹 Chore
@@ -27,6 +27,7 @@
 * **deps:** update dependency ruby to v4.0.8 ([#272](https://github.com/open-feature/ruby-sdk-contrib/issues/272)) ([003d193](https://github.com/open-feature/ruby-sdk-contrib/commit/003d193e84e4c27639405d2cfe83680f0aa0c21b))
 * **deps:** update dependency ruby to v4.0.9 ([#276](https://github.com/open-feature/ruby-sdk-contrib/issues/276)) ([feaca24](https://github.com/open-feature/ruby-sdk-contrib/commit/feaca24ef5f68442132750137c73a49780eabc3a))
 * **main:** release openfeature-go-feature-flag-provider 0.2.1 ([#344](https://github.com/open-feature/ruby-sdk-contrib/issues/344)) ([3ad5638](https://github.com/open-feature/ruby-sdk-contrib/commit/3ad56384c0557eca67e54c786c768b26226796b2))
+* **main:** release openfeature-meta_provider 0.1.2 ([#286](https://github.com/open-feature/ruby-sdk-contrib/issues/286)) ([8084c6c](https://github.com/open-feature/ruby-sdk-contrib/commit/8084c6c8e2e7177c89797b980eaea57be376341d))
 * resolve open dependabot security alerts ([#180](https://github.com/open-feature/ruby-sdk-contrib/issues/180)) ([b96958f](https://github.com/open-feature/ruby-sdk-contrib/commit/b96958ffd4603caf8b64dcf432a729a44289afc0))
 * resolve open dependabot security alerts ([#203](https://github.com/open-feature/ruby-sdk-contrib/issues/203)) ([a1ab3a3](https://github.com/open-feature/ruby-sdk-contrib/commit/a1ab3a38f8221ea822792f098c5213a071c01d68))
 
