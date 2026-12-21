@@ -487,4 +487,33 @@ RSpec.describe OpenFeature::OFREP::Provider do
       expect(got).to eql(want)
     end
   end
+
+  context "configured from environment variables" do
+    around do |example|
+      saved = ENV.to_h.slice("OFREP_ENDPOINT", "OFREP_HEADERS", "OFREP_TIMEOUT_MS")
+      ENV["OFREP_ENDPOINT"] = "http://env.example.com:8080"
+      ENV["OFREP_HEADERS"] = "Authorization=Bearer%20env-token"
+      ENV["OFREP_TIMEOUT_MS"] = "2500"
+      example.run
+    ensure
+      %w[OFREP_ENDPOINT OFREP_HEADERS OFREP_TIMEOUT_MS].each { |k| ENV.delete(k) }
+      saved.each { |k, v| ENV[k] = v }
+    end
+
+    it "evaluates flags against the endpoint and headers from the environment" do
+      stub = stub_request(:post, "http://env.example.com:8080/ofrep/v1/evaluate/flags/boolean_flag")
+        .with(headers: {"Authorization" => "Bearer env-token"})
+        .to_return(status: 200, body: {key: "boolean_flag", value: true, reason: "STATIC", variant: "on"}.to_json)
+
+      provider = described_class.new(configuration: OpenFeature::OFREP::Configuration.new)
+      got = provider.fetch_boolean_value(
+        flag_key: "boolean_flag",
+        default_value: false,
+        evaluation_context: OpenFeature::SDK::EvaluationContext.new(targeting_key: "user-123")
+      )
+
+      expect(got.value).to be(true)
+      expect(stub).to have_been_requested
+    end
+  end
 end
