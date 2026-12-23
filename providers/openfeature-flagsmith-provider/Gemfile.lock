@@ -29,7 +29,7 @@ GEM
       faraday-retry
       semantic
     hashdiff (1.3.0)
-    json (3.2.0)
+    json (3.3.2)
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
     logger (1.7.0)
@@ -43,8 +43,9 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    prism (1.9.0)
-    public_suffix (7.0.5)
+    prism (2.3.0)
+    prism (2.3.0-arm64-darwin)
+    public_suffix (7.1.0)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.4.2)
@@ -103,7 +104,7 @@ GEM
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
     uri (1.1.2)
-    webmock (3.41.0)
+    webmock (3.42.0)
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)

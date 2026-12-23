@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.2.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.2...openfeature-flagd-provider/v0.2.3) (2026-12-10)
+
+
+### 🐛 Bug Fixes
+
+* **flagd:** don't mutate the caller's evaluation context ([#382](https://github.com/open-feature/ruby-sdk-contrib/issues/382)) ([137cc09](https://github.com/open-feature/ruby-sdk-contrib/commit/137cc09c682721a893c6cc2d2ffb05a902449735))
+* **flagd:** use the code default only when there's no value, and return flag metadata ([#401](https://github.com/open-feature/ruby-sdk-contrib/issues/401)) ([be49af9](https://github.com/open-feature/ruby-sdk-contrib/commit/be49af9f099c84d9bca30c35e04f0976bee56191))
+
+
+### ✨ New Features
+
+* **flagd:** add keep_alive_time_ms option ([#386](https://github.com/open-feature/ruby-sdk-contrib/issues/386)) ([23c43a3](https://github.com/open-feature/ruby-sdk-contrib/commit/23c43a3826f2ab5157a610cbfe1970840d9ae359))
+* **flagd:** populate flag metadata ([#391](https://github.com/open-feature/ruby-sdk-contrib/issues/391)) ([9d89986](https://github.com/open-feature/ruby-sdk-contrib/commit/9d899869fcccaeb27b2bf693662b4be5174d38c7))
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#356](https://github.com/open-feature/ruby-sdk-contrib/issues/356)) ([e00eda3](https://github.com/open-feature/ruby-sdk-contrib/commit/e00eda3dbef7dc982ce2712aa9038654527fc749))
+* **deps:** update dependency grpc to v1.86.0 ([#387](https://github.com/open-feature/ruby-sdk-contrib/issues/387)) ([7dae1d3](https://github.com/open-feature/ruby-sdk-contrib/commit/7dae1d3100d928db2a4374df8522f56c2fecf4ef))
+* **deps:** update dependency grpc-tools to v1.86.0 ([#388](https://github.com/open-feature/ruby-sdk-contrib/issues/388)) ([18ea895](https://github.com/open-feature/ruby-sdk-contrib/commit/18ea895a485c07a99ee439de883697f88799bb88))
+* **main:** release openfeature-go-feature-flag-provider 0.2.1 ([#344](https://github.com/open-feature/ruby-sdk-contrib/issues/344)) ([3ad5638](https://github.com/open-feature/ruby-sdk-contrib/commit/3ad56384c0557eca67e54c786c768b26226796b2))
+
+
+### 📚 Documentation
+
+* **flagd:** fix README configuration examples ([#383](https://github.com/open-feature/ruby-sdk-contrib/issues/383)) ([d72018a](https://github.com/open-feature/ruby-sdk-contrib/commit/d72018a583d9d2c79e6355f026b4d3677b7cdf98))
+
 ## [0.2.2](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.1...openfeature-flagd-provider/v0.2.2) (2026-11-28)
 
 
