@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.3...openfeature-flagd-provider/v0.2.4) (2026-12-24)
+
+
+### 🧹 Chore
+
+* **deps:** update ghcr.io/open-feature/flagd docker tag to v0.20.0 ([#433](https://github.com/open-feature/ruby-sdk-contrib/issues/433)) ([a846424](https://github.com/open-feature/ruby-sdk-contrib/commit/a8464244317a596af163481edfce3965c9f07e0a))
+
 ## [0.2.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.2...openfeature-flagd-provider/v0.2.3) (2026-12-10)
 
 
