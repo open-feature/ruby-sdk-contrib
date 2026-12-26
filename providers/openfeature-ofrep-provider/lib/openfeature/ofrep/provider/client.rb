@@ -119,7 +119,10 @@ module OpenFeature
       end
 
       def parse_success_response(response)
-        required_keys = %w[key value reason variant]
+        # OFREP requires only key and reason: variant is optional, and a
+        # response without value (codeDefaultFlag, e.g. a disabled flag)
+        # means "use the code default".
+        required_keys = %w[key reason]
         parsed = JSON.parse(response.body)
 
         missing_keys = required_keys - parsed.keys
