@@ -3,7 +3,7 @@
 module OpenFeature
   module OTel
     module Hook
-      VERSION = "0.1.9"
+      VERSION = "0.1.10"
     end
   end
 end
