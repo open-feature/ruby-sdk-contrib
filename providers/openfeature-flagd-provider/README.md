@@ -40,6 +40,7 @@ Options can be defined via `#configure` (using a block or keyword arguments) or 
 | unix_socket_path   | FLAGD_SOCKET_PATH         | string  | nil          |
 | root_cert_path     | FLAGD_SERVER_CERT_PATH    | string  | nil          |
 | keep_alive_time_ms | FLAGD_KEEP_ALIVE_TIME_MS  | number  | 0 (disabled) |
+| deadline_ms        | FLAGD_DEADLINE_MS         | number  | 500          |
 
 ### Example using TCP
 
