@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-meta_provider/v0.1.2...openfeature-meta_provider/v0.1.3) (2026-12-26)
+
+
+### 🧹 Chore
+
+* **deps:** update dependency debug to "~&gt; 1.13.0" ([#430](https://github.com/open-feature/ruby-sdk-contrib/issues/430)) ([e735058](https://github.com/open-feature/ruby-sdk-contrib/commit/e7350580ab63356b63760c0ee22e41e0be228c34))
+* **main:** release openfeature-meta_provider 0.1.2 ([#428](https://github.com/open-feature/ruby-sdk-contrib/issues/428)) ([4b81043](https://github.com/open-feature/ruby-sdk-contrib/commit/4b81043a0dd2ecec5594ae188c9a010fbfab2d4e))
+
 ## [0.1.2](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-meta_provider/v0.1.1...openfeature-meta_provider/v0.1.2) (2026-12-21)
 
 
