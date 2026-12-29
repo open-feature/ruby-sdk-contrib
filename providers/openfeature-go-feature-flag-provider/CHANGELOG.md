@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-go-feature-flag-provider/v0.2.3...openfeature-go-feature-flag-provider/v0.2.4) (2026-12-29)
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#445](https://github.com/open-feature/ruby-sdk-contrib/issues/445)) ([d5438d2](https://github.com/open-feature/ruby-sdk-contrib/commit/d5438d23674ed7fa510da8258976b3b2cadac796))
+
 ## [0.2.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-go-feature-flag-provider/v0.2.2...openfeature-go-feature-flag-provider/v0.2.3) (2026-12-19)
 
 
