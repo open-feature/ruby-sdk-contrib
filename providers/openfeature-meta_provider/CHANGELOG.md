@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-meta_provider/v0.1.3...openfeature-meta_provider/v0.1.4) (2026-12-29)
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#445](https://github.com/open-feature/ruby-sdk-contrib/issues/445)) ([d5438d2](https://github.com/open-feature/ruby-sdk-contrib/commit/d5438d23674ed7fa510da8258976b3b2cadac796))
+* **deps:** update dependency ruby to v4.1.0 ([#444](https://github.com/open-feature/ruby-sdk-contrib/issues/444)) ([a6dc57b](https://github.com/open-feature/ruby-sdk-contrib/commit/a6dc57b207b7f7ddc0f946d8fcaaccefc04048c2))
+
 ## [0.1.3](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-meta_provider/v0.1.2...openfeature-meta_provider/v0.1.3) (2026-12-26)
 
 
