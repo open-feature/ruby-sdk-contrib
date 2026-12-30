@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.4...openfeature-flagd-provider/v0.2.5) (2026-12-30)
+
+
+### 🧹 Chore
+
+* **deps:** lock file maintenance ([#445](https://github.com/open-feature/ruby-sdk-contrib/issues/445)) ([d5438d2](https://github.com/open-feature/ruby-sdk-contrib/commit/d5438d23674ed7fa510da8258976b3b2cadac796))
+* **deps:** update dependency ruby to v4.1.0 ([#444](https://github.com/open-feature/ruby-sdk-contrib/issues/444)) ([a6dc57b](https://github.com/open-feature/ruby-sdk-contrib/commit/a6dc57b207b7f7ddc0f946d8fcaaccefc04048c2))
+
 ## [0.2.4](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.3...openfeature-flagd-provider/v0.2.4) (2026-12-24)
 
 
