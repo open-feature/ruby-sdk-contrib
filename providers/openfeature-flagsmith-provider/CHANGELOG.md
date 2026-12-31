@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagsmith-provider/v0.2.0...openfeature-flagsmith-provider/v0.2.1) (2026-12-31)
+
+
+### 🧹 Chore
+
+* **deps:** update dependency standard to v1.57.0 ([#453](https://github.com/open-feature/ruby-sdk-contrib/issues/453)) ([bd502d1](https://github.com/open-feature/ruby-sdk-contrib/commit/bd502d195f4fb4b04772598230f0069b683d2bf7))
+* **deps:** update dependency standard to v1.57.0 ([#454](https://github.com/open-feature/ruby-sdk-contrib/issues/454)) ([09c5a77](https://github.com/open-feature/ruby-sdk-contrib/commit/09c5a77529168a4be28588780cad7a5ffa4becc8))
+
 ## [0.2.0](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagsmith-provider/v0.1.3...openfeature-flagsmith-provider/v0.2.0) (2026-12-30)
 
 
