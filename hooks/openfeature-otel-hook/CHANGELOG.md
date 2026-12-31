@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-otel-hook/v0.1.11...openfeature-otel-hook/v0.1.12) (2026-12-31)
+
+
+### 🧹 Chore
+
+* **deps:** update dependency standard to v1.57.0 ([#454](https://github.com/open-feature/ruby-sdk-contrib/issues/454)) ([09c5a77](https://github.com/open-feature/ruby-sdk-contrib/commit/09c5a77529168a4be28588780cad7a5ffa4becc8))
+
 ## [0.1.11](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-otel-hook/v0.1.10...openfeature-otel-hook/v0.1.11) (2026-12-28)
 
 
