@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.6](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.5...openfeature-flagd-provider/v0.2.6) (2026-12-31)
+
+
+### 🐛 Bug Fixes
+
+* **flagd:** map gRPC status codes to the correct error codes ([#384](https://github.com/open-feature/ruby-sdk-contrib/issues/384)) ([f09265a](https://github.com/open-feature/ruby-sdk-contrib/commit/f09265ab34af7b6f1118e0d21131f3e9c9991c61))
+
 ## [0.2.5](https://github.com/open-feature/ruby-sdk-contrib/compare/openfeature-flagd-provider/v0.2.4...openfeature-flagd-provider/v0.2.5) (2026-12-30)
 
 
