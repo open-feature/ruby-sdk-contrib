@@ -66,6 +66,16 @@ module OpenFeature
           )
         end
 
+        # No value (OFREP's codeDefaultFlag): use the code default.
+        if parsed_response.value.nil?
+          return SDK::Provider::ResolutionDetails.new(
+            value: default_value,
+            reason: parsed_response.reason,
+            variant: parsed_response.variant,
+            flag_metadata: parsed_response.metadata
+          )
+        end
+
         unless allowed_classes.include?(parsed_response.value.class)
           return SDK::Provider::ResolutionDetails.new(
             value: default_value,
