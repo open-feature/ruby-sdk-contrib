@@ -66,12 +66,24 @@ RSpec.describe OpenFeature::OTel::Hook::MetricsHook do
   end
 
   describe "#error" do
-    it "increments error_counter with error type" do
+    it "increments error_counter with error type from error code" do
+      exception = OpenFeature::SDK::EvaluationError.new("flag not found", error_code: "FLAG_NOT_FOUND")
+
+      hook.error(hook_context: hook_context, exception: exception, hints: {})
+
+      expect(metric_value("feature_flag.evaluation_error_total")).to eq(1)
+      metric = find_metric("feature_flag.evaluation_error_total")
+      expect(metric.data_points.first.attributes["error.type"]).to eq("flag_not_found")
+    end
+
+    it "increments error_counter without error type if exception has no error_code" do
       exception = StandardError.new("something broke")
 
       hook.error(hook_context: hook_context, exception: exception, hints: {})
 
       expect(metric_value("feature_flag.evaluation_error_total")).to eq(1)
+      metric = find_metric("feature_flag.evaluation_error_total")
+      expect(metric.data_points.first.attributes["error.type"]).to be_nil
     end
   end
 
