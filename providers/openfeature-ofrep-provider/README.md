@@ -126,9 +126,11 @@ The `Configuration` class accepts the following parameters:
 
 | Option | Type | Default | Required | Description |
 |--------|------|---------|----------|-------------|
-| `base_url` | String | - | **Yes** | Base URL of the OFREP-compliant server (must be a valid HTTP/HTTPS URL) |
-| `headers` | Hash | `{}` | No | Custom HTTP headers (e.g., for authentication) |
-| `timeout` | Integer | `10` | No | HTTP request timeout in seconds |
+| `base_url` | String | `OFREP_ENDPOINT` | **Yes**, unless `OFREP_ENDPOINT` is set | Base URL of the OFREP-compliant server (must be a valid HTTP/HTTPS URL) |
+| `headers` | Hash | `OFREP_HEADERS`, else `{}` | No | Custom HTTP headers (e.g., for authentication) |
+| `timeout` | Integer or Float | `OFREP_TIMEOUT_MS` (converted to seconds), else `10` | No | HTTP request timeout in seconds (e.g. `2.5`) |
+
+Options passed to the constructor take precedence over the environment variables described below.
 
 ### Configuration Examples
 
@@ -158,6 +160,31 @@ configuration = OpenFeature::OFREP::Configuration.new(
   timeout: 30
 )
 ```
+
+## Environment Variables
+
+Following [OFREP ADR 0007](https://github.com/open-feature/protocol/blob/main/service/adrs/0007-sdk-configuration-environment-variables.md), the provider reads its connection settings from the environment when the matching option is not passed to `Configuration.new`:
+
+| Variable | Option | Description |
+|----------|--------|-------------|
+| `OFREP_ENDPOINT` | `base_url` | Base URL of the OFREP server |
+| `OFREP_HEADERS` | `headers` | Comma-separated `Name=Value` pairs |
+| `OFREP_TIMEOUT_MS` | `timeout` | Request timeout in **milliseconds** (the `timeout` option is in seconds) |
+
+```bash
+export OFREP_ENDPOINT="https://flags.example.com"
+export OFREP_HEADERS="Authorization=Bearer%20my-token,X-Env=prod"
+export OFREP_TIMEOUT_MS=2500
+```
+
+```ruby
+configuration = OpenFeature::OFREP::Configuration.new
+provider = OpenFeature::OFREP::Provider.new(configuration: configuration)
+```
+
+- Empty variables are treated as unset, and explicit options always win (`headers:` replaces `OFREP_HEADERS` rather than merging).
+- `OFREP_HEADERS` is percent-decoded, split on `,`, then on the first `=`. Malformed entries are skipped with a warning.
+- An invalid `OFREP_TIMEOUT_MS` logs a warning and keeps the 10 second default.
 
 ## Evaluation Context
 
