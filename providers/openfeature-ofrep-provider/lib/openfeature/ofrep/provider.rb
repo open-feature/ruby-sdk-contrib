@@ -94,10 +94,6 @@ module OpenFeature
       end
 
       def validate_parameters(flag_key, evaluation_context)
-        if evaluation_context.targeting_key.nil? || evaluation_context.targeting_key.empty?
-          raise InvalidOptionError.new(SDK::Provider::ErrorCode::INVALID_CONTEXT, "invalid evaluation context provided")
-        end
-
         if flag_key.nil? || flag_key.empty?
           raise InvalidOptionError.new(SDK::Provider::ErrorCode::GENERAL, "invalid flag key provided")
         end
