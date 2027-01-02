@@ -121,6 +121,23 @@ Either way the command fails. RSpec lists each skipped scenario with its reason.
 
 A test process cannot promise that every way out of it ends in a failure, so CI uses the [Rake task](#run-it), which checks the result from outside.
 
+## Write a conformance report
+
+Set `TCK_REPORT_DIR` and each suite writes two files, in the form of the specification's [report schema](https://github.com/open-feature/spec/pull/425):
+
+- `<name>.json`: provider, SDK, TCK and spec revision, how the backend was driven, the claimed capabilities, `conformance` (`passed` or `failed`) and the known deviations.
+- `<name>.ndjson`: the results as [Cucumber Messages](https://github.com/cucumber/messages), one for every scenario, skipped ones included with their reason.
+
+```sh
+TCK_REPORT_DIR=reports bundle exec rake tck
+```
+
+Suites that share a directory need different names. Two in one process are refused, but of two that run one after the other, as with the Rake task, the later one overwrites the earlier one.
+
+A run in which a scenario did not run, or that gave no result, writes no report and removes an earlier one. So does a run in which something failed around the scenarios, such as a hook. If the report cannot be written, the run fails. A file that never calls `describe` leaves the report of an earlier run in place, so use an empty directory in CI.
+
+The suite puts no path, address or environment value into the files. The message of a failure is the exception's own text, so read it before you publish a report.
+
 ## Options of `describe`
 
 | Option | Default | |
@@ -143,7 +160,7 @@ A test process cannot promise that every way out of it ends in a failure, so CI 
 
 `bundle exec rake` tests the suite and runs it against the in-memory provider (`tck/`). It needs no containers.
 
-The scenarios come from the `open-feature-spec` submodule (`git submodule update --init`), and every load checks their digest. After moving the submodule, run the tests: the message names the new digest for `lib/openfeature/tck/assets.rb`, and the gemspec lists the files by name. A capability this library does not know gives no result until it is added to `capability.rb`.
+The scenarios come from the `open-feature-spec` submodule (`git submodule update --init`), and every load checks their digest. After moving the submodule, run the tests: the messages name the new digest and commit for `lib/openfeature/tck/assets.rb`, and the gemspec lists the files by name. A capability this library does not know gives no result until it is added to `capability.rb`.
 
 [appendix-f]: https://github.com/open-feature/spec/blob/main/specification/appendix-f-provider-conformance.md
 [control-api]: https://github.com/open-feature/spec/blob/main/specification/assets/provider-tck/openapi/control-api.yaml
