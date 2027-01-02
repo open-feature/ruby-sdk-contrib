@@ -4,6 +4,10 @@ require "json"
 
 require_relative "tck/version"
 require_relative "tck/assets"
+require_relative "tck/capability"
+require_relative "tck/config"
+require_relative "tck/scenario"
+require_relative "tck/preflight"
 
 module OpenFeature
   # The provider conformance suite of Appendix F of the OpenFeature specification.
