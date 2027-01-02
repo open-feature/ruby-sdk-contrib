@@ -7,7 +7,7 @@ module OpenFeature
       attr_reader :config, :scenarios
 
       # Why there is no result, if the run could not take place.
-      attr_writer :no_result
+      attr_reader :no_result
 
       def initialize(config, files = Assets.files)
         @config = config
@@ -16,6 +16,19 @@ module OpenFeature
         skip_unclaimed
         @failures = []
         @no_result = nil
+      end
+
+      # Brings up the backend, if the control is one of the suite's own that has to.
+      def start
+        backend(:start, config.startup_timeout)
+      rescue => e
+        @no_result = "the backend did not start: #{e.message}"
+      end
+
+      def stop
+        backend(:stop)
+      rescue => e
+        failed_outside_scenarios("removing the backend failed: #{e.message}")
       end
 
       # Something that failed around the scenarios, such as a hook. It fails the run.
@@ -40,6 +53,11 @@ module OpenFeature
       end
 
       private
+
+      def backend(call, *arguments)
+        # start and stop are private, so that they are no API: only the suite's own HTTP controls have them.
+        config.control.__send__(call, *arguments) if config.control.is_a?(HttpControl)
+      end
 
       def skip_unclaimed
         claimed = config.claimed_tags

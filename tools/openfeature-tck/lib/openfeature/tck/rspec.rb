@@ -101,8 +101,13 @@ module OpenFeature
         run = @run
         examples = {}
         ::RSpec.describe("OpenFeature provider conformance: #{name}", order: :defined, caller: location) do
+          before(:context) { run.start }
+          after(:context) { run.stop }
           run.scenarios.each do |scenario|
-            examples[scenario] = it(scenario.id, skip: scenario.reason, caller: location) { run.run(scenario) }
+            examples[scenario] = it(scenario.id, skip: scenario.reason, caller: location) do
+              skip "no result: #{run.no_result}" if run.no_result
+              run.run(scenario)
+            end
           end
         end
         examples
