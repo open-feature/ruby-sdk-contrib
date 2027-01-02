@@ -3,8 +3,11 @@
 require "bundler/gem_tasks"
 require "rspec/core/rake_task"
 require "rubocop/rake_task"
+require "openfeature/tck/rake_task"
 
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new
+# The suite's own conformance run, as an adopter would have it.
+OpenFeature::TCK::RakeTask.new(:tck, "tck/in_memory_spec.rb")
 
-task default: %i[rubocop spec]
+task default: %i[rubocop spec tck]

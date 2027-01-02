@@ -15,6 +15,8 @@ require_relative "tck/control"
 require_relative "tck/scenario_run"
 require_relative "tck/verdict"
 require_relative "tck/run"
+require_relative "tck/result_file"
+require_relative "tck/rspec"
 
 module OpenFeature
   # The provider conformance suite of Appendix F of the OpenFeature specification.
