@@ -1,4 +1,12 @@
 PATH
+  remote: ../../tools/openfeature-tck
+  specs:
+    openfeature-tck (0.0.1)
+      cucumber-gherkin (>= 27, < 44)
+      openfeature-sdk (~> 0.8)
+      rspec-core (~> 3.13)
+
+PATH
   remote: .
   specs:
     openfeature-flagd-provider (0.2.5)
@@ -156,6 +164,7 @@ DEPENDENCIES
   grpc-tools (~> 1.71)
   logger
   openfeature-flagd-provider!
+  openfeature-tck!
   rake (~> 13.0)
   rspec (~> 3.13.0)
   rubocop

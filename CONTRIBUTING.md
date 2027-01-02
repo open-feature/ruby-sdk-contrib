@@ -28,7 +28,7 @@ Shared linting configuration lives in `shared_config/`, and each provider's `.ru
 
 - **Ruby** >= 3.4
 - **Bundler**
-- **Docker** (only required for flagd provider integration tests)
+- **Docker** (only required for flagd provider integration tests and its conformance suite)
 
 ## Development Workflow
 
@@ -90,6 +90,18 @@ Then run tests as usual:
 cd providers/openfeature-flagd-provider
 bundle exec rspec
 ```
+
+### Running the Conformance Suite
+
+`tck/` runs the [provider conformance suite](tools/openfeature-tck/README.md) (TCK) against flagd. It starts its own backend from `tck/docker-compose.yaml` and removes it afterwards, so it needs the `docker compose` command (for Podman, set `DOCKER_HOST` to its socket):
+
+```bash
+git submodule update --init tools/openfeature-tck/open-feature-spec
+cd providers/openfeature-flagd-provider
+bundle exec rake tck
+```
+
+A scenario is skipped when the provider does not claim its capability; `tck/rpc_spec.rb` says why for each one. In CI the job `tck_flagd_provider` only informs: it does not block a merge.
 
 ## Adding a New Provider
 

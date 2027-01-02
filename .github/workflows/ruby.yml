@@ -74,6 +74,28 @@ jobs:
     - name: Run e2e (flagd-testbed / cucumber)
       run: bundle exec rake e2e
 
+  # The provider conformance suite of the OpenFeature specification. It informs and does not block: it is
+  # new and experimental, so it is not in the `needs` of ci-gate, and a failure shows without stopping a merge.
+  # One Ruby version is enough; the e2e job above covers both.
+  tck_flagd_provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./providers/openfeature-flagd-provider
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        submodules: recursive
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+      with:
+        ruby-version: "3.4"
+        bundler-cache: true
+        working-directory: ./providers/openfeature-flagd-provider
+    - name: Run the conformance suite (TCK)
+      run: bundle exec rake tck
+
   test_meta_provider:
     runs-on: ubuntu-latest
     defaults:
