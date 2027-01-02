@@ -43,7 +43,7 @@ module OpenFeature
       def run(scenario)
         first = scenario.status == :did_not_run
         scenario.fail("it started and did not finish") if first
-        errors = attempt(scenario)
+        errors = timed(scenario) { attempt(scenario) }
         if errors.any?
           scenario.fail(errors.join("; "))
         elsif first
@@ -65,6 +65,14 @@ module OpenFeature
           missing = scenario.tags - claimed
           scenario.skip("not claimed: #{missing.join(" ")}") if missing.any?
         end
+      end
+
+      def timed(scenario)
+        started = Time.now
+        from = Process.clock_gettime(Process::CLOCK_MONOTONIC, :nanosecond)
+        yield
+      ensure
+        scenario.ran(started, Process.clock_gettime(Process::CLOCK_MONOTONIC, :nanosecond) - from)
       end
 
       def attempt(scenario)

@@ -74,7 +74,9 @@ module OpenFeature
       end
 
       step(/the provider metadata name should not be empty/) do
-        check(!@provider.metadata&.name.to_s.strip.empty?) { "the name is empty" }
+        name = @provider.metadata&.name.to_s
+        check(!name.strip.empty?) { "the name is empty" }
+        @scenario.provider_name = name
       end
 
       # The flag

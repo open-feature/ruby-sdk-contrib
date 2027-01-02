@@ -31,6 +31,13 @@ module OpenFeature
 
       def passed? = result == "PASSED"
 
+      # Whether the scenarios say it all: each one passed, failed or was not claimed, and nothing failed around them.
+      # Only then a report can stand for the run.
+      def reportable? = @no_result.nil? && @failures.empty? && with(:did_not_run).empty?
+
+      # The known deviations without the outdated ones.
+      def standing_deviations = @config.known_deviations.reject { |deviation| outdated?(deviation) }
+
       def to_s
         head = "tck [#{@config.name}]: conformance"
         return "#{head} NO RESULT: #{one_line(@no_result)}" if @no_result
@@ -78,8 +85,8 @@ module OpenFeature
       def list(entries) = entries.empty? ? "nothing" : entries.join(", ")
 
       def deviation_lines
-        outdated, standing = @config.known_deviations.partition { |deviation| outdated?(deviation) }
-        standing.map { |d| "  known deviation, #{subject(d)}: #{d.summary} (#{d.issue || "not tracked"})" } +
+        outdated = @config.known_deviations - standing_deviations
+        standing_deviations.map { |d| "  known deviation, #{subject(d)}: #{d.summary} (#{d.issue || "not tracked"})" } +
           outdated.map { |d| "  WARNING: remove the known deviation for #{subject(d)} (#{d.summary}): the scenario passed" }
       end
 

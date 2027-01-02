@@ -18,11 +18,14 @@ module OpenFeature
     # startup_timeout:: seconds the backend may take to start, pulling its images not included
     def self.describe(name, control:, new_provider:, new_unavailable_provider: nil, capabilities: [],
       known_deviations: [], event_timeout: 12, ready_timeout: 30, startup_timeout: 60)
+      # Before anything that can refuse the run.
+      report = ConformanceReport.requested(name)
+      report&.remove
       raise Error, "a dry run gives no result" if ::RSpec.configuration.dry_run?
 
       config = Config.new(name:, control:, new_provider:, new_unavailable_provider:, capabilities: Array(capabilities),
         known_deviations: Array(known_deviations), event_timeout:, ready_timeout:, startup_timeout:)
-      Suite.declare(Run.new(config), caller)
+      Suite.declare(Run.new(config), caller, report)
       nil
     rescue => e
       # Whatever RSpec is told to exit with, a suite that was refused does not pass.
@@ -44,8 +47,12 @@ module OpenFeature
       @all = []
 
       class << self
-        def declare(run, location)
-          @all << new(run, location)
+        def declare(run, location, conformance_report)
+          if conformance_report && @all.grep(self).any? { |suite| suite.report_path == conformance_report.path }
+            raise Error, "another suite writes the same report, so give this one a name of its own"
+          end
+
+          @all << new(run, location, conformance_report)
         end
 
         def refuse(name)
@@ -75,8 +82,9 @@ module OpenFeature
 
       attr_reader :pid
 
-      def initialize(run, location)
+      def initialize(run, location, conformance_report)
         @run = run
+        @conformance_report = conformance_report
         @pid = Process.pid
         @passed = false
         @examples = define_group(location)
@@ -86,9 +94,13 @@ module OpenFeature
 
       def passed? = @passed
 
+      def report_path = @conformance_report&.path
+
       def report(reporter)
         take_over_from_rspec
+        written = write_conformance_report
         verdict = @run.verdict
+        reporter.message("\ntck [#{name}]: report written to #{report_path}") if written
         reporter.message("\n#{verdict}")
         ResultFile.append(verdict.result, name)
         @passed = verdict.passed?
@@ -111,6 +123,17 @@ module OpenFeature
           end
         end
         examples
+      end
+
+      # Whether there is one now. If it was asked for and cannot be written, the run fails.
+      def write_conformance_report
+        return false unless @conformance_report && @run.verdict.reportable?
+
+        @conformance_report.write(@run)
+        true
+      rescue => e
+        @run.failed_outside_scenarios("writing the report failed: #{e.message}")
+        false
       end
 
       # RSpec knows what the scenarios cannot: a hook that failed, and a failure that was expected.

@@ -9,6 +9,8 @@ module OpenFeature
       ROOT = File.expand_path("../../../open-feature-spec/specification/assets/provider-tck", __dir__)
       # Over the path, size and content of each file; the same value as in the Go and .NET suites.
       DIGEST = "47bd565367f60d1df83c211aa799d54c1955e17232423aee7f304004ea8df681"
+      # The commit of open-feature/spec these files come from. It changes together with the digest.
+      REVISION = "10b1a610ed0afe6bf0e38b441d7362f5a76cb47d"
 
       # The content of each file by its path, only if these are the files this version was written for.
       def self.files(root = ROOT)

@@ -17,6 +17,7 @@ require_relative "tck/scenario_run"
 require_relative "tck/verdict"
 require_relative "tck/run"
 require_relative "tck/result_file"
+require_relative "tck/conformance_report"
 require_relative "tck/rspec"
 
 module OpenFeature
