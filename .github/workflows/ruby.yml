@@ -233,10 +233,34 @@ jobs:
       - name: Run tests
         run: bundle exec rspec
 
+  test_tck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./tools/openfeature-tck
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version:
+          - "3.4"
+          - "4.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+          bundler-cache: true # runs 'bundle install' and caches installed gems automatically
+          working-directory: ./tools/openfeature-tck
+      - name: Lint and test
+        run: bin/rake
+
   ci-gate:
     name: CI Gate
     if: always()
-    needs: [test_flagd_provider, test_flagd_provider_e2e, test_meta_provider, test_go_feature_flag_provider, test_flipt_provider, test_flagsmith_provider, test_optimizely_provider, test_ofrep_provider, test_otel_hook]
+    needs: [test_flagd_provider, test_flagd_provider_e2e, test_meta_provider, test_go_feature_flag_provider, test_flipt_provider, test_flagsmith_provider, test_optimizely_provider, test_ofrep_provider, test_otel_hook, test_tck]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

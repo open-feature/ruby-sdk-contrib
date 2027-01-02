@@ -14,6 +14,8 @@ providers/
   openfeature-ofrep-provider/              # OFREP provider
 hooks/
   openfeature-otel-hook/                   # OpenTelemetry traces and metrics hook
+tools/
+  openfeature-tck/                         # Provider conformance suite (TCK)
 shared_config/
   .rubocop.yml                             # Shared RuboCop config
 ```
