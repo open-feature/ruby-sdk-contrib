@@ -1,4 +1,12 @@
 PATH
+  remote: ../../tools/openfeature-tck
+  specs:
+    openfeature-tck (0.0.1)
+      cucumber-gherkin (>= 27, < 44)
+      openfeature-sdk (~> 0.8)
+      rspec-core (~> 3.13)
+
+PATH
   remote: .
   specs:
     openfeature-ofrep-provider (0.2.1)
@@ -16,6 +24,9 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
+    cucumber-gherkin (43.1.2)
+      cucumber-messages (>= 34, < 36)
+    cucumber-messages (35.0.0)
     diff-lcs (1.6.2)
     docile (1.4.1)
     faraday (2.17.0)
@@ -120,6 +131,7 @@ PLATFORMS
 
 DEPENDENCIES
   openfeature-ofrep-provider!
+  openfeature-tck!
   rake (~> 13.0)
   rspec (~> 3.13.0)
   rubocop
@@ -134,6 +146,8 @@ CHECKSUMS
   bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
   connection_pool (3.0.3) sha256=e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e
   crack (1.0.1) sha256=ff4a10390cd31d66440b7524eb1841874db86201d5b70032028553130b6d4c7e
+  cucumber-gherkin (43.1.2) sha256=9c53ac1af5657e1fe0e205af62863526b45406d1fb8c5076bfde1e56f55792e4
+  cucumber-messages (35.0.0) sha256=68c35f950360c7920887090150c943a8a4a2afddaf555a93f076df4d8c48941d
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   docile (1.4.1) sha256=96159be799bfa73cdb721b840e9802126e4e03dfc26863db73647204c727f21e
   faraday (2.17.0) sha256=03133b59bf91442cc161eca7300b5c923024d2f67100b651baf584ce3d6c081d
@@ -149,6 +163,7 @@ CHECKSUMS
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   openfeature-ofrep-provider (0.2.1)
   openfeature-sdk (0.8.1) sha256=848384105923a686e93c154a445c60df5c540a99926a5c75c6d9c41201e24cda
+  openfeature-tck (0.0.1)
   parallel (2.3.1) sha256=3cec4d2f5dadff562e50599f1f36cab8742e14c346bfc6404fbf645369532bca
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3

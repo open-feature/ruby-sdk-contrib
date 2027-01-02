@@ -2,8 +2,10 @@
 
 require "bundler/gem_tasks"
 require "rspec/core/rake_task"
+require "openfeature/tck/rake_task"
 
 RSpec::Core::RakeTask.new(:spec)
+OpenFeature::TCK::RakeTask.new(:tck, "tck/ofrep_spec.rb") # requires Docker; not part of default
 
 require "standard/rake"
 

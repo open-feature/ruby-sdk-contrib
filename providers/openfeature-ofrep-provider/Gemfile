@@ -1,3 +1,6 @@
 source "https://rubygems.org"
 
 gemspec
+
+# The provider conformance suite (tck/), not released yet
+gem "openfeature-tck", path: "../../tools/openfeature-tck"

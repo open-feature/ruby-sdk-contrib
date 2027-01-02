@@ -28,7 +28,7 @@ Shared linting configuration lives in `shared_config/`, and each provider's `.ru
 
 - **Ruby** >= 3.4
 - **Bundler**
-- **Docker** (only required for flagd provider integration tests and its conformance suite)
+- **Docker** (only required for flagd provider integration tests and the conformance suites of flagd and OFREP)
 
 ## Development Workflow
 
@@ -102,6 +102,20 @@ bundle exec rake tck
 ```
 
 A scenario is skipped when the provider does not claim its capability; `tck/rpc_spec.rb` says why for each one. In CI the job `tck_flagd_provider` only informs: it does not block a merge.
+
+## OFREP Provider Specifics
+
+### Running the Conformance Suite
+
+`tck/` runs the [provider conformance suite](tools/openfeature-tck/README.md) (TCK) against flagd's OFREP API, with the backend of the flagd provider's suite (`providers/openfeature-flagd-provider/tck/docker-compose.yaml`). It needs the `docker compose` command, as above:
+
+```bash
+git submodule update --init tools/openfeature-tck/open-feature-spec
+cd providers/openfeature-ofrep-provider
+bundle exec rake tck
+```
+
+`tck/ofrep_spec.rb` says what the provider claims and which known defects the run shows. It does not load `spec_helper`, because WebMock would block the requests to the backend. In CI the job `tck_ofrep_provider` only informs: it does not block a merge.
 
 ## Adding a New Provider
 

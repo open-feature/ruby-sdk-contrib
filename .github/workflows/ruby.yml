@@ -232,6 +232,27 @@ jobs:
       - name: Lint and test
         run: bin/rake
 
+  # The provider conformance suite, against flagd's OFREP API. It informs and does not block, see
+  # tck_flagd_provider. It is red until the provider evaluates without a targeting key (#395).
+  tck_ofrep_provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ./providers/openfeature-ofrep-provider
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        submodules: recursive
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+      with:
+        ruby-version: "3.4"
+        bundler-cache: true
+        working-directory: ./providers/openfeature-ofrep-provider
+    - name: Run the conformance suite (TCK)
+      run: bundle exec rake tck
+
   test_otel_hook:
     runs-on: ubuntu-latest
     defaults:
