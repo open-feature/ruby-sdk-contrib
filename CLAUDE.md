@@ -15,6 +15,8 @@ providers/
   openfeature-flipt-provider/       # Flipt provider
   openfeature-go-feature-flag-provider/  # GO Feature Flag provider
   openfeature-meta_provider/        # Meta provider (combines multiple providers)
+tools/
+  openfeature-tck/                  # Provider conformance suite (TCK)
 shared_config/
   .rubocop.yml                      # Shared RuboCop config (standard + standard-performance)
 ```

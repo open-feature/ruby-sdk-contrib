@@ -17,6 +17,8 @@ components:
     - maxveldink
   providers/openfeature-ofrep-provider:
     - josecolella
+  tools/openfeature-tck:
+    - aepfli
 
 ignored-authors:
   - renovate-bot

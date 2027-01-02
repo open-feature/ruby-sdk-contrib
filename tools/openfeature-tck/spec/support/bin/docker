@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stands in for the docker command in the tests: it logs what it is asked, and fails or hangs on request.
+echo "$*" >> "$FAKE_DOCKER/log"
+case " $* " in
+  *" $FAKE_DOCKER_FAILS "*) echo "no such image" >&2; exit 1 ;;
+  *" $FAKE_DOCKER_HANGS "*) echo $$ > "$FAKE_DOCKER/pid"; exec sleep 60 ;;
+  *" port backend 8013 "*) echo "${FAKE_DOCKER_PUBLISHED:-0.0.0.0:32768}" ;;
+  *" port "*) echo "0.0.0.0:$FAKE_DOCKER_CONTROL_PORT" ;;
+esac

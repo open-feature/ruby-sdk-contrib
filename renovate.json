@@ -14,7 +14,8 @@
         "providers/openfeature-go-feature-flag-provider/**",
         "providers/openfeature-meta_provider/**",
         "providers/openfeature-ofrep-provider/**",
-        "hooks/openfeature-otel-hook/**"
+        "hooks/openfeature-otel-hook/**",
+        "tools/openfeature-tck/**"
       ]
     }
   ]

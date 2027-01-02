@@ -23,6 +23,12 @@ Community-contributed [providers](https://openfeature.dev/docs/reference/concept
 |------|---------|-------------|
 | [OpenTelemetry](./hooks/openfeature-otel-hook) | 0.1.0 | Traces and metrics via [OpenTelemetry](https://opentelemetry.io/) |
 
+## Tools
+
+| Tool | Description |
+|------|-------------|
+| [Provider TCK](./tools/openfeature-tck) | Conformance suite for providers, not published yet |
+
 ## Supported Ruby Versions
 
 Ruby >= 3.4 (tested on 3.4 and 4.0)
