@@ -11,7 +11,9 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
+    # Temporary, while the conformance suite is in review (https://github.com/open-feature/spec/issues/417): also run
+    # for the pull requests based on its branches. The filter matches the base branch. Remove before the merge.
+    branches: [ "main", "feat/provider-tck*" ]
 
 permissions:
   contents: read
