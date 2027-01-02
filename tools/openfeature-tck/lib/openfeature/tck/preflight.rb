@@ -9,6 +9,7 @@ module OpenFeature
           check_tags(scenarios)
           check_factories_and_control(config)
           check_claims(config, scenarios)
+          check_deviations(config, scenarios)
         end
 
         private
@@ -62,6 +63,21 @@ module OpenFeature
             fewest = missing.map(&:size).min
             options = missing.select { |tags| tags.size == fewest }.map { |tags| tags.map { |t| describe(t) }.join(" and ") }
             "#{capability.inspect} is claimed, but no scenario can test it without #{options.uniq.join(", or ")}"
+          end
+        end
+
+        def check_deviations(config, scenarios)
+          config.known_deviations.each do |deviation|
+            entry = "the known deviation #{deviation.summary.inspect}"
+            if (capability = deviation.capability)
+              demand(CAPABILITIES.key?(capability)) { "#{entry} names #{capability.inspect}, which is no capability" }
+              demand(!config.claims?(capability)) { "#{entry} names #{capability.inspect}, which is claimed and has to pass" }
+            else
+              named = scenarios.select { |scenario| scenario.name == deviation.scenario }
+              demand(named.any? && named.all?(&:basic?)) do
+                "#{entry} names #{deviation.scenario.inspect}, which is not a basic scenario"
+              end
+            end
           end
         end
 

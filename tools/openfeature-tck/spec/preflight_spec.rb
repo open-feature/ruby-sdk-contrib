@@ -75,6 +75,36 @@ module OpenFeature
         expect { check(control:) }.to raise_error(Error, "the control has no change_flag")
       end
 
+      def deviation(**subject) = KnownDeviation.new(summary: "drops it", **subject)
+
+      it "refuses a known deviation for a claimed capability" do
+        expect { check(capabilities: %i[object], known_deviations: [deviation(capability: :object)]) }
+          .to raise_error(Error, 'the known deviation "drops it" names :object, which is claimed and has to pass')
+      end
+
+      it "refuses a known deviation for a capability that does not exist" do
+        expect { check(known_deviations: [deviation(capability: :objects)]) }.to raise_error(Error, /names :objects, which is no capability/)
+      end
+
+      it "refuses a known deviation for an unknown scenario, and for one that is not basic" do
+        ["No such scenario", "Resolve a structured value"].each do |scenario|
+          expect { check(known_deviations: [deviation(scenario:)]) }
+            .to raise_error(Error, /names "#{scenario}", which is not a basic scenario/)
+        end
+      end
+
+      it "accepts a known deviation for an unclaimed capability and for a basic scenario" do
+        deviations = [deviation(capability: :object), deviation(scenario: "Resolve values")]
+
+        expect { check(known_deviations: deviations) }.not_to raise_error
+      end
+
+      it "refuses a known deviation that says nothing or names nothing" do
+        expect { KnownDeviation.new(summary: " ", capability: :object) }.to raise_error(ArgumentError, /what is wrong/)
+        expect { KnownDeviation.new(summary: "x") }.to raise_error(ArgumentError, /a capability or a scenario/)
+        expect { KnownDeviation.new(summary: "x", capability: :object, scenario: "y") }.to raise_error(ArgumentError)
+      end
+
       it "refuses a factory that is none" do
         expect { check(new_provider: :a_provider) }.to raise_error(Error, "new_provider has to be callable")
       end

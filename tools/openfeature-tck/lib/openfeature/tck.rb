@@ -8,10 +8,12 @@ require_relative "tck/version"
 require_relative "tck/assets"
 require_relative "tck/capability"
 require_relative "tck/config"
+require_relative "tck/known_deviation"
 require_relative "tck/scenario"
 require_relative "tck/preflight"
 require_relative "tck/control"
 require_relative "tck/scenario_run"
+require_relative "tck/verdict"
 require_relative "tck/run"
 
 module OpenFeature

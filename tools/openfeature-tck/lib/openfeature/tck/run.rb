@@ -6,12 +6,24 @@ module OpenFeature
     class Run
       attr_reader :config, :scenarios
 
+      # Why there is no result, if the run could not take place.
+      attr_writer :no_result
+
       def initialize(config, files = Assets.files)
         @config = config
         @scenarios = Scenario.compile(files)
         Preflight.check(config, @scenarios)
         skip_unclaimed
+        @failures = []
+        @no_result = nil
       end
+
+      # Something that failed around the scenarios, such as a hook. It fails the run.
+      def failed_outside_scenarios(message)
+        @failures << message
+      end
+
+      def verdict = Verdict.new(config, scenarios, no_result: @no_result, failures: @failures)
 
       # Raises if the scenario failed. It counts as failed from its start until it has passed, and one that failed
       # in any attempt stays failed, whatever a retry says.
