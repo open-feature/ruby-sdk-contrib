@@ -99,6 +99,8 @@ known_deviations: [
 ]
 ```
 
+An `issue` is a complete web address; leave it out if the defect is not tracked.
+
 Use `scenario: "name in the feature file"` instead of `capability:` for a failing basic scenario.
 
 ## Read the result

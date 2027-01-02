@@ -105,6 +105,13 @@ module OpenFeature
         expect { KnownDeviation.new(summary: "x", capability: :object, scenario: "y") }.to raise_error(ArgumentError)
       end
 
+      it "refuses a known deviation whose issue is no complete address" do
+        ["#12", "issues/12", "example.org/12", "file:///home/me/issue.md", "https://", "see issue 12"].each do |issue|
+          expect { deviation(capability: :object, issue:) }.to raise_error(ArgumentError, /has to be a complete address, not "#{issue}"/)
+        end
+        expect { deviation(capability: :object, issue: URI("https://example.org/12")) }.not_to raise_error
+      end
+
       it "refuses a factory that is none" do
         expect { check(new_provider: :a_provider) }.to raise_error(Error, "new_provider has to be callable")
       end
