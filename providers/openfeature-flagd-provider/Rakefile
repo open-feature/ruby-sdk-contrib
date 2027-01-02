@@ -3,6 +3,7 @@
 require "bundler/gem_tasks"
 require "rspec/core/rake_task"
 require "cucumber/rake/task"
+require "openfeature/tck/rake_task"
 
 desc "Generate gRPC bindings from the schemas submodule"
 task :generate do
@@ -14,8 +15,10 @@ end
 
 RSpec::Core::RakeTask.new(:spec)
 Cucumber::Rake::Task.new(:e2e) # requires Docker; not part of default
+OpenFeature::TCK::RakeTask.new(:tck, "tck/rpc_spec.rb") # requires Docker; not part of default
 task spec: :generate
 task e2e: :generate
+task tck: :generate
 Rake::Task["build"].enhance([:generate]) # ship freshly generated bindings
 
 task default: :spec
